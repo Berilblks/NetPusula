@@ -1,0 +1,86 @@
+workflows:
+  ios-unsigned:
+    name: NetPusula iOS Unsigned
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    working_directory: mobile
+    # No triggering section: manual builds only. No signing or publishing.
+    environment:
+      flutter: '3.38.0'
+      xcode: '26.3'
+      cocoapods: '1.16.2'
+      vars:
+        COCOAPODS_DISABLE_STATS: 'true'
+    scripts:
+      - name: Verify toolchain
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          mkdir -p build/ci-logs
+          exec > >(tee build/ci-logs/toolchain.log) 2>&1
+          flutter --version --machine > build/ci-logs/flutter-version.json
+          python3 -c 'import json; v=json.load(open("build/ci-logs/flutter-version.json")); print(v["frameworkVersion"]); assert v["frameworkVersion"] == "3.38.0"'
+          xcodebuild -version
+          test "$(xcodebuild -version | sed -n '1p')" = 'Xcode 26.3'
+          test "$(pod --version)" = '1.16.2'
+          xcodebuild -showsdks
+          ruby --version
+      - name: Prepare Flutter dependencies and localization
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          exec > >(tee build/ci-logs/flutter-setup.log) 2>&1
+          flutter config --no-enable-swift-package-manager
+          flutter precache --ios
+          flutter pub get --enforce-lockfile
+          flutter gen-l10n
+      - name: Flutter analyze
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          flutter analyze --no-pub 2>&1 | tee build/ci-logs/analyze.log
+      - name: Flutter tests
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          flutter test --no-pub --concurrency=1 2>&1 | tee build/ci-logs/tests.log
+      - name: Resolve CocoaPods dependencies
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          exec > >(tee build/ci-logs/pods.log) 2>&1
+          cd ios
+          ruby -c Podfile
+          plutil -lint Runner/Info.plist Runner/Runner.entitlements Flutter/AppFrameworkInfo.plist Runner.xcodeproj/project.pbxproj
+          if [ -f Podfile.lock ]; then
+            pod install --deployment
+          else
+            echo 'Bootstrap: Podfile.lock is absent. Review the generated lock artifact before locking future builds.'
+            pod install
+          fi
+      - name: Validate native configurations
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          cd ios
+          for config in Debug Profile Release; do
+            xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration "$config" -sdk iphoneos -showBuildSettings CODE_SIGNING_ALLOWED=NO 2>&1 | tee "../build/ci-logs/settings-$config.log"
+            grep -Eq 'IPHONEOS_DEPLOYMENT_TARGET = 13\.0[[:space:]]*$' "../build/ci-logs/settings-$config.log"
+            grep -Eq 'PRODUCT_BUNDLE_IDENTIFIER = dev\.netpusula\.netpusula[[:space:]]*$' "../build/ci-logs/settings-$config.log"
+          done
+      - name: Build unsigned iOS release
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          # Reserved, non-production URL; this job does not launch the app.
+          # Google client IDs are intentionally absent for compile-only validation.
+          flutter build ios --release --no-codesign --no-pub --dart-define=API_BASE_URL=https://example.invalid 2>&1 | tee build/ci-logs/ios-build.log
+          test -d build/ios/iphoneos/Runner.app
+          ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app build/ios/unsigned-Runner.zip
+    # Artifact paths are relative to the repository root, not working_directory.
+    artifacts:
+      - mobile/build/ios/unsigned-Runner.zip
+      - mobile/build/ci-logs/**
+      - mobile/ios/Podfile.lock
+      - mobile/pubspec.lock
+      - /tmp/xcodebuild_logs/*.log

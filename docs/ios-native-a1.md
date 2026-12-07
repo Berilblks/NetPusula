@@ -1,5 +1,28 @@
 # iOS A1 — Native proje ve imzasız CI
 
+## 7 Aralık 2026 — Codemagic geçişi
+
+Güncel temel `main` / `b6b5201`; başlangıç çalışma ağacı temiz. Aşağıdaki Ekim bölümleri tarihsel A1 kaydıdır. Flutter 3.38 API uyarlaması ve 3.38 ile yerel analyze/251 test doğrulaması artık `b6b5201` içindedir. Yerel FVM cache'de 3.29.0, 3.38.0 ve 3.38.10 var; bu işte 3.38.0 kimliği doğrulandı, global SDK değiştirilmedi.
+
+Yeni giriş noktası kökteki `codemagic.yaml`: `ios-unsigned` / **NetPusula iOS Unsigned**, çalışma dizini `mobile`, M2, Flutter 3.38.0, Xcode 26.3, CocoaPods 1.16.2, üst süre 45 dakika. GitHub Actions dosyası değiştirilmedi; yeni iOS çalışmaları Codemagic üzerinden elle başlatılacak.
+
+Codemagic'in resmî [Xcode 26.3 ortam sayfası](https://docs.codemagic.io/specs-macos/xcode-26-3/) M2, Xcode 26.3 ve CocoaPods 1.16.2 listeler. [YAML belgesi](https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/) belirli Flutter/Xcode/CocoaPods sürümü seçimini destekler. Flutter 3.38.0 yerelde mevcut; Codemagic'in bu hesaba tahsisi ve SDK kurulumu ilk koşuda doğrulanacak. Sürüm farklıysa ilk adım durur; otomatik alternatif kullanılmaz.
+
+Adımlar: araç kontrolü → lock'a bağlı pub get → gen-l10n → analyze → test → pod install → üç native konfigürasyon kontrolü → release/no-codesign build. Script hataları `set -euo pipefail` ile derlemeyi durdurur; `tee` hata kodunu gizlemez. SPM kapalıdır. Podfile.lock halen yok; ilk çözümleme artifact olarak saklanır, sonraki onaylı değişiklikte gözden geçirilerek kilitlenmelidir. Mevcutsa `pod install --deployment` kullanılır.
+
+Yalnız `API_BASE_URL=https://example.invalid` derleme değeri verilir. Bu ayrılmış domain production adresi değildir; uygulama başlatılmaz, API/DB kontrolü yapılmaz. Google client ID'leri verilmez: mevcut kod bunları Google girişine basıldığında kullanır, native derleme için gerekli değildir. ALLOW_INSECURE_HTTP açılmaz. Paket indirmeleri dış ağ kullanır; kullanıcı verisi veya production servisine bağlanılmaz.
+
+Çıktılar: imzasız Runner.app içeren zip, adım logları, Flutter sürüm JSON'u, native build ayarları, Podfile.lock/pubspec.lock ve mevcutsa Xcode logları. Artifact kalıpları repo kökünden başlar; `.env`, signing dosyaları veya tüm çalışma dizini toplanmaz. Zip cihaz kurulumu/App Store IPA'sı değildir. Oluşmuş hata logları Codemagic artifact toplama aşamasında alınabilir; makine hazırlığı hatası veya zorunlu timeout durumunda servis logları esas alınır.
+
+### İlk çalıştırma
+
+1. Bu yapılandırma henüz commit/push edilmedi. Kullanıcı onayıyla repository'ye gönderildikten sonra Codemagic'te bağlı NetPusula uygulamasını aç.
+2. Gerekirse YAML yapılandırma modunu seç; **Start new build** ile YAML'ı içeren branch'i (normalde main) seç.
+3. Workflow olarak **NetPusula iOS Unsigned (ios-unsigned)** seçip çalıştır. Secret grubu, Apple sertifikası veya App Store Connect entegrasyonu gerekmez.
+4. Sonuç ekranında başarısız adımı/loglarını veya başarılıysa unsigned zip ve dependency artifact'larını incele. Aynı anda gereksiz tekrar build başlatma; eski Workflow Editor otomatik tetikleyicileri varsa ayrıca kapalı olduğunu kontrol et.
+
+YAML'da triggering/publishing/signing bölümü yok; push/PR/tag otomasyonu eklenmedi. Hesap ayarlarına dokunulmadı ve build başlatılmadı. Windows'ta Xcode/pod install/native build çalıştırılmadı; bu sonuçlar ilk Codemagic koşusunu bekliyor. Yalnız CI/dokümantasyon değiştiğinden uygulama regresyon testleri bu işte yeniden çalıştırılmadı.
+
 30 Ekim 2026; temel `ee3b930`. Önceki [teknik denetim](ios-release-readiness.md) değişiklik öncesi durumu belgeler; bu belge A1 güncellemesidir.
 
 ## Araç zinciri kararı
