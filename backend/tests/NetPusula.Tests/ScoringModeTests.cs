@@ -84,7 +84,7 @@ public sealed class ScoringModeTests
         sections[0].ConfigureScoring(50, null, ScoringMode.CorrectOnly);
         await db.SaveChangesAsync();
         (await client.PostAsJsonAsync("/api/user-exams", new {examId=exam.Id, targetNet=50, examDate="2027-12-01"})).EnsureSuccessStatusCode();
-        var request = new { name="Mixed", takenAt=DateOnly.FromDateTime(DateTime.UtcNow), results=sections.Select(s => new {
+        var request = new { preparationId=(await db.UserExams.SingleAsync()).Id, name="Mixed", takenAt=DateOnly.FromDateTime(DateTime.UtcNow), results=sections.Select(s => new {
             examSectionId=s.Id, correctCount=10, wrongCount=4, blankCount=36 }).ToArray() };
         var create = await client.PostAsJsonAsync("/api/mock-exams", request);
         create.EnsureSuccessStatusCode();

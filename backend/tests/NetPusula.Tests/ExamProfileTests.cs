@@ -108,7 +108,7 @@ public sealed class ExamProfileTests
         Assert.Equal(Id(profile),prep.ExamProfileId);Assert.Equal(capacity,prep.Exam.MaximumTargetNet);
         Assert.Equal(prep.Id,(await (await c.PostAsJsonAsync("/api/user-exams",request)).Content.ReadFromJsonAsync<PreparationDto>())!.Id);
         var results=prep.SelectedSectionIds!.Select(id=>new MockResultRequest(id,0,1)).ToList();
-        var mockRequest=new SaveMockExamRequest("Profile mock",DateOnly.FromDateTime(DateTime.UtcNow),null,results);
+        var mockRequest=new SaveMockExamRequest("Profile mock",DateOnly.FromDateTime(DateTime.UtcNow),null,results,prep.Id);
         var invalid=results.Append(new MockResultRequest(Id(301),0,0)).ToList();
         Assert.Equal(HttpStatusCode.BadRequest,(await c.PostAsJsonAsync("/api/mock-exams",mockRequest with {Results=invalid})).StatusCode);
         if(exam==11) {
@@ -147,7 +147,7 @@ public sealed class ExamProfileTests
         db.Entry(exam).Property(e=>e.IsSelectable).CurrentValue=true;await db.SaveChangesAsync();
         var request=new CreatePreparationRequest(Id(6),70,DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)),Id(6004));
         var first=(await (await c.PostAsJsonAsync("/api/user-exams",request)).Content.ReadFromJsonAsync<PreparationDto>())!;
-        var mock=await c.PostAsJsonAsync("/api/mock-exams",new SaveMockExamRequest("English",DateOnly.FromDateTime(DateTime.UtcNow),null,[new MockResultRequest(Id(601),10,4)]));
+        var mock=await c.PostAsJsonAsync("/api/mock-exams",new SaveMockExamRequest("English",DateOnly.FromDateTime(DateTime.UtcNow),null,[new MockResultRequest(Id(601),10,4)],first.Id));
         mock.EnsureSuccessStatusCode();
         var second=(await (await c.PostAsJsonAsync("/api/user-exams",request with {ExamProfileId=Id(6001)})).Content.ReadFromJsonAsync<PreparationDto>())!;
         Assert.NotEqual(first.Id,second.Id);

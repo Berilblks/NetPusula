@@ -30,11 +30,19 @@ public sealed class UserExam : Entity
     public Guid ExamId { get; private set; }
     public decimal TargetNet { get; private set; }
     public DateOnly ExamDate { get; private set; }
+    public bool IsArchived { get; private set; }
+    // Compatibility name: IsActive means selected working context, not unarchived.
     public bool IsActive { get; private set; } = true;
     public void Deactivate() => IsActive = false;
+    public void Select() {
+        if (IsArchived) throw new InvalidOperationException("Restore before selecting.");
+        IsActive = true;
+    }
+    public void Archive() { IsActive = false; IsArchived = true; }
+    public void Restore() => IsArchived = false;
     public void UpdateGoal(decimal targetNet, DateOnly examDate)
     {
-        if (!IsActive) throw new InvalidOperationException("Historical preparations cannot be edited.");
+        if (IsArchived) throw new InvalidOperationException("Archived preparations cannot be edited.");
         if (targetNet <= 0 || targetNet > ProfileQuestionCapacity) throw new ArgumentOutOfRangeException(nameof(targetNet));
         TargetNet = Guard.Score(targetNet);
         ExamDate = examDate;

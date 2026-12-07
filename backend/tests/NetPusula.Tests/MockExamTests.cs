@@ -25,7 +25,9 @@ public sealed class MockExamTests
     private static async Task<SaveMockExamRequest> Request(HttpClient client)
     {
         var sections = (await client.GetFromJsonAsync<List<ExamSectionDto>>($"/api/exams/{Ales}/sections"))!;
-        return new("Deneme", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1)), "Not", sections.Select(s => new MockResultRequest(s.Id, 42, 6)).ToList());
+        var response=await client.GetAsync("/api/user-exams/active");
+        var preparation=response.StatusCode==HttpStatusCode.NoContent ? null : await response.Content.ReadFromJsonAsync<PreparationDto>();
+        return new("Deneme", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1)), "Not", sections.Select(s => new MockResultRequest(s.Id, 42, 6)).ToList(), preparation?.Id);
     }
     private static async Task<MockDetailDto> Create(HttpClient client, SaveMockExamRequest? request = null)
     {
@@ -96,7 +98,8 @@ public sealed class MockExamTests
     [Fact] public async Task No_preparation_is_explicit_and_not_found_does_not_leak()
     {
         await using var f = new AuthApiFactory(); using var c = f.CreateClient(); await Setup(c,false);
-        foreach(var response in new[]{await c.GetAsync("/api/mock-exams"),await c.PostAsJsonAsync("/api/mock-exams",await Request(c))}) { Assert.Equal(HttpStatusCode.Conflict,response.StatusCode); Assert.Contains("active_preparation_required",await response.Content.ReadAsStringAsync()); }
+        var response=await c.GetAsync("/api/mock-exams"); Assert.Equal(HttpStatusCode.Conflict,response.StatusCode); Assert.Contains("active_preparation_required",await response.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.BadRequest,(await c.PostAsJsonAsync("/api/mock-exams",await Request(c))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,(await c.GetAsync($"/api/mock-exams/{Guid.NewGuid()}")).StatusCode);
     }
     [Fact] public async Task History_is_paginated_newest_first_and_active_only()
@@ -106,7 +109,7 @@ public sealed class MockExamTests
         var page=(await c.GetFromJsonAsync<MockPageDto>("/api/mock-exams?page=1&pageSize=2",Json))!;
         Assert.Equal(3,page.TotalCount);Assert.Equal(2,page.TotalPages);Assert.Equal(newest.Id,page.Items[0].Id);Assert.Equal(2,page.Items.Count);
         Assert.Equal(old.Id,(await c.GetFromJsonAsync<MockPageDto>("/api/mock-exams?page=2&pageSize=2",Json))!.Items.Single().Id);
-        await c.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(Ales,81,DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30))));
+        await c.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(Ales,81,DateOnly.FromDateTime(DateTime.UtcNow.AddDays(60))));
         Assert.Empty((await c.GetFromJsonAsync<MockPageDto>("/api/mock-exams",Json))!.Items);
         Assert.Equal(HttpStatusCode.OK,(await c.GetAsync($"/api/mock-exams/{old.Id}")).StatusCode);
     }

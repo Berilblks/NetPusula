@@ -73,7 +73,7 @@ public sealed class StatisticsTests
     [Fact] public async Task Other_user_and_old_preparation_excluded()
     {
         await using var f=new AuthApiFactory();using var a=f.CreateClient();using var b=f.CreateClient();var ua=await Setup(a);var ub=await Setup(b,true,"other@example.test");await Add(f,ua,40);await Add(f,ub,50);
-        (await a.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(Ales,81,DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30))))).EnsureSuccessStatusCode();await Add(f,ua,10);
+        (await a.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(Ales,81,DateOnly.FromDateTime(DateTime.UtcNow.AddDays(60))))).EnsureSuccessStatusCode();await Add(f,ua,10);
         var d=await Get(a);Assert.Equal(1,d.Range.AvailableAttemptCount);Assert.Equal(20,d.Summary.AverageNet);Assert.All(d.Sections,s=>Assert.Equal(1,s.AttemptCount));
         await using var db=f.CreateDatabase();Assert.Equal(3,await db.MockExams.CountAsync());
     }

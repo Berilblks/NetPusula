@@ -56,7 +56,7 @@ public sealed class DashboardTests
     {
         await using var f=new AuthApiFactory();using var a=f.CreateClient();using var b=f.CreateClient();var ua=await Setup(a);var ub=await Setup(b,true,"other@example.test");await Add(f,ua,40);await Add(f,ub,50);
         var old=(await Get(a)).Preparation.Id;
-        (await a.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(Ales,81,DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30))))).EnsureSuccessStatusCode();await Add(f,ua,10);
+        (await a.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(Ales,81,DateOnly.FromDateTime(DateTime.UtcNow.AddDays(60))))).EnsureSuccessStatusCode();await Add(f,ua,10);
         var d=(await a.GetFromJsonAsync<DashboardDto>($"/api/dashboard?userId={ub}&userExamId={old}"))!;Assert.Equal(1,d.Summary.MockExamCount);Assert.Equal(20,d.Summary.AverageNet);Assert.NotEqual(old,d.Preparation.Id);
         await using var db=f.CreateDatabase();Assert.Equal(3,await db.MockExams.CountAsync());
     }

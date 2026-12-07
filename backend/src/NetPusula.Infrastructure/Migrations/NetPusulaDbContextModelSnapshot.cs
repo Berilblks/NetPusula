@@ -1809,6 +1809,9 @@ namespace NetPusula.Infrastructure.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("ProfileCatalogVersion")
                         .HasColumnType("integer");
 
@@ -1835,7 +1838,7 @@ namespace NetPusula.Infrastructure.Migrations
 
                     b.HasIndex("UserId")
                         .IsUnique()
-                        .HasDatabaseName("UX_UserExams_OneActivePerUser")
+                        .HasDatabaseName("UX_UserExams_OneSelectedPerUser")
                         .HasFilter("\"IsActive\" = TRUE");
 
                     b.HasIndex("ExamProfileId", "ExamId");
@@ -1844,6 +1847,8 @@ namespace NetPusula.Infrastructure.Migrations
 
                     b.ToTable("UserExams", null, t =>
                         {
+                            t.HasCheckConstraint("CK_UserExams_ArchivedNotSelected", "NOT (\"IsArchived\" AND \"IsActive\")");
+
                             t.HasCheckConstraint("CK_UserExams_TargetNet", "\"TargetNet\" >= 0");
                         });
                 });

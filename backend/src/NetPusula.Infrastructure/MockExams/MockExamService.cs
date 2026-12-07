@@ -8,14 +8,14 @@ namespace NetPusula.Infrastructure.MockExams;
 public sealed class MockExamService(NetPusulaDbContext db, TimeProvider clock) : IMockExamService
 {
     private IQueryable<MockExam> Owned(Guid user) => db.MockExams.Where(m => db.UserExams.Any(p => p.Id == m.UserExamId && p.UserId == user));
-    public async Task<MockOutcome<MockPageDto>> ListAsync(Guid user, int page, int pageSize, CancellationToken ct)
+    public async Task<MockOutcome<MockPageDto>> ListAsync(Guid user, int page, int pageSize, CancellationToken ct, Guid? preparationId = null)
     {
         if (page < 1 || pageSize < 1 || pageSize > 100 || (long)(page - 1) * pageSize > int.MaxValue)
             return new(Failure: MockFailure.Validation);
         // Parent metadata and result rows must describe the same committed version.
         await using var tx = await db.Database.BeginTransactionAsync(db.Database.IsNpgsql() ? IsolationLevel.RepeatableRead : IsolationLevel.Serializable, ct);
-        var active = await db.UserExams.AsNoTracking().SingleOrDefaultAsync(p => p.UserId == user && p.IsActive, ct);
-        if (active is null) return new(Failure: MockFailure.NoPreparation);
+        var active = await db.UserExams.AsNoTracking().SingleOrDefaultAsync(p => p.UserId == user && (preparationId == null ? p.IsActive : p.Id == preparationId), ct);
+        if (active is null) return new(Failure: preparationId is null ? MockFailure.NoPreparation : MockFailure.NotFound);
         var query = db.MockExams.AsNoTracking().Where(m => m.UserExamId == active.Id);
         var count = await query.CountAsync(ct);
         var rows = await query.OrderByDescending(m => m.TakenAtUtc).ThenByDescending(m => m.CreatedAtUtc).ThenByDescending(m => m.Id)
@@ -49,12 +49,17 @@ public sealed class MockExamService(NetPusulaDbContext db, TimeProvider clock) :
         {
             row = await Owned(user).SingleOrDefaultAsync(m => m.Id == id, ct);
             if (row is null) return new(Failure: MockFailure.NotFound);
+            preparation = await db.UserExams.SingleAsync(p=>p.Id==row.UserExamId && p.UserId==user,ct);
+            if(preparation.IsArchived) return new(Failure:MockFailure.Conflict);
+            if(request.PreparationId is Guid supplied && supplied!=row.UserExamId) return new(Failure:MockFailure.Validation);
             existing = await db.MockExamResults.Where(r => r.MockExamId == id).ToListAsync(ct);
         }
         else
         {
-            preparation = await db.UserExams.SingleOrDefaultAsync(p => p.UserId == user && p.IsActive, ct);
-            if (preparation is null) return new(Failure: MockFailure.NoPreparation);
+            if(request.PreparationId is not Guid preparationId) return new(Failure:MockFailure.Validation);
+            preparation = await db.UserExams.SingleOrDefaultAsync(p => p.UserId == user && p.Id==preparationId, ct);
+            if (preparation is null) return new(Failure: MockFailure.NotFound);
+            if(preparation.IsArchived) return new(Failure:MockFailure.Conflict);
         }
         if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 200 || request.Notes?.Length > 4000 ||
             request.TakenAt == default || request.TakenAt > PreparationRules.Today(clock.GetUtcNow()) ||
@@ -113,6 +118,7 @@ public sealed class MockExamService(NetPusulaDbContext db, TimeProvider clock) :
             await db.Users.FromSqlInterpolated($"SELECT * FROM \"Users\" WHERE \"Id\" = {user} FOR UPDATE").ToListAsync(ct);
         var row = await Owned(user).SingleOrDefaultAsync(m => m.Id == id, ct);
         if (row is null) return new(Failure: MockFailure.NotFound);
+        if(await db.UserExams.AnyAsync(p=>p.Id==row.UserExamId && p.IsArchived,ct)) return new(Failure:MockFailure.Conflict);
         db.MockExamResults.RemoveRange(await db.MockExamResults.Where(r => r.MockExamId == id).ToListAsync(ct));
         await db.SaveChangesAsync(ct);
         db.MockExams.Remove(row);
@@ -126,6 +132,6 @@ public sealed class MockExamService(NetPusulaDbContext db, TimeProvider clock) :
             .OrderBy(r => r.SortOrderSnapshot).ThenBy(r => r.SectionCodeSnapshot).ToListAsync(ct);
         return new(row.Id, row.Name, DateOnly.FromDateTime(row.TakenAtUtc), row.Notes, results.Sum(r => r.Net),
             results.Select(r => new MockResultDto(r.ExamSectionId, r.SectionCodeSnapshot, r.SectionNameSnapshot,
-                r.GroupCodeSnapshot, r.GroupNameSnapshot, r.QuestionCountSnapshot, r.CorrectCount, r.WrongCount, r.BlankCount, r.Net)).ToList());
+                r.GroupCodeSnapshot, r.GroupNameSnapshot, r.QuestionCountSnapshot, r.CorrectCount, r.WrongCount, r.BlankCount, r.Net)).ToList(), row.UserExamId);
     }
 }

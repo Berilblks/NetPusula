@@ -10,12 +10,17 @@ public sealed record UpdatePreparationRequest(decimal TargetNet, DateOnly ExamDa
 public sealed record PreparationExamDto(Guid Id, string Code, string Name, decimal? MaximumTargetNet);
 public sealed record PreparationDto(Guid Id, PreparationExamDto Exam, decimal TargetNet, DateOnly ExamDate,
     DateTime CreatedAtUtc, DateTime? UpdatedAtUtc, Guid? ExamProfileId = null,
-    int? ProfileCatalogVersion = null, IReadOnlyList<Guid>? SelectedSectionIds = null);
+    int? ProfileCatalogVersion = null, IReadOnlyList<Guid>? SelectedSectionIds = null,
+    bool IsSelected = true, bool IsArchived = false, string? TransitionState = null, bool CanCreateMock = true);
+public enum PreparationAction { Select, Archive, Restore }
 public enum PreparationFailure { None, Validation, NotFound, Conflict }
 public sealed record PreparationResult(PreparationDto? Value = null,
     PreparationFailure Failure = PreparationFailure.None, Dictionary<string, string[]>? Errors = null);
 public interface IPreparationService
 {
+    Task<IReadOnlyList<PreparationDto>> ListAsync(Guid userId, CancellationToken ct);
+    Task<PreparationDto?> DetailAsync(Guid userId, Guid id, CancellationToken ct);
+    Task<PreparationResult> ChangeStateAsync(Guid userId, Guid id, PreparationAction action, CancellationToken ct);
     Task<PreparationDto?> ActiveAsync(Guid userId, CancellationToken ct);
     Task<PreparationResult> CreateAsync(Guid userId, CreatePreparationRequest request, CancellationToken ct);
     Task<PreparationResult> UpdateAsync(Guid userId, Guid id, UpdatePreparationRequest request, CancellationToken ct);

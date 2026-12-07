@@ -93,7 +93,7 @@ public sealed class ExamCatalogTests
         Assert.Equal(number is 5 or 6 ? HttpStatusCode.BadRequest : HttpStatusCode.Conflict,(await client.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(exam.Id,50,date))).StatusCode);
         Assert.Equal(prep.Id,(await client.GetFromJsonAsync<PreparationDto>("/api/user-exams/active"))!.Id);
         var request = new SaveMockExamRequest("Historical edit",DateOnly.FromDateTime(DateTime.UtcNow),null,
-            [new MockResultRequest(section.Id,1,0)]);
+            [new MockResultRequest(section.Id,1,0)],prep.Id);
         Assert.Equal(HttpStatusCode.Conflict,(await client.PostAsJsonAsync("/api/mock-exams",request)).StatusCode);
         (await client.PutAsJsonAsync($"/api/mock-exams/{mock.Id}",request)).EnsureSuccessStatusCode();
         (await client.GetAsync($"/api/mock-exams/{mock.Id}")).EnsureSuccessStatusCode();
@@ -114,7 +114,8 @@ public sealed class ExamCatalogTests
         (await client.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(exam.Id,maximum,date))).EnsureSuccessStatusCode();
         var sections = (await client.GetFromJsonAsync<List<ExamSectionDto>>($"/api/exams/{exam.Id}/sections"))!;
         var request = new SaveMockExamRequest("Catalog",DateOnly.FromDateTime(DateTime.UtcNow),null,
-            sections.Select(s => new MockResultRequest(s.Id,10,4)).ToList());
+            sections.Select(s => new MockResultRequest(s.Id,10,4)).ToList(),
+            (await client.GetFromJsonAsync<PreparationDto>("/api/user-exams/active"))!.Id);
         var response = await client.PostAsJsonAsync("/api/mock-exams",request); response.EnsureSuccessStatusCode();
         using var json = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("18",json.RootElement.GetProperty("totalNet").GetString());

@@ -6,8 +6,8 @@ public static class MockExamEndpoints
     public static void MapMockExamEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/api/mock-exams").RequireAuthorization().WithTags("Mock exams");
-        group.MapGet("/", async (int? page, int? pageSize, ICurrentUser current, IMockExamService service, CancellationToken ct) =>
-            current.UserId is Guid user ? Map(await service.ListAsync(user, page ?? 1, pageSize ?? 20, ct)) : Results.Unauthorized());
+        group.MapGet("/", async (int? page, int? pageSize, Guid? preparationId, ICurrentUser current, IMockExamService service, CancellationToken ct) =>
+            current.UserId is Guid user ? Map(await service.ListAsync(user, page ?? 1, pageSize ?? 20, ct, preparationId)) : Results.Unauthorized());
         group.MapGet("/{id:guid}", async (Guid id, ICurrentUser current, IMockExamService service, CancellationToken ct) =>
             current.UserId is Guid user ? Map(await service.DetailAsync(user, id, ct)) : Results.Unauthorized());
         group.MapPost("/", async (SaveMockExamRequest request, ICurrentUser current, IMockExamService service, CancellationToken ct) =>

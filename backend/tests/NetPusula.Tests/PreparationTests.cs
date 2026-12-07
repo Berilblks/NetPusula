@@ -64,7 +64,7 @@ public sealed class PreparationTests
         await using var factory = new AuthApiFactory(); using var a = factory.CreateClient(); using var b = factory.CreateClient();
         await SignIn(a); var row = await Create(a); await SignIn(b, "other@example.test");
         Assert.Equal(HttpStatusCode.NoContent, (await b.GetAsync("/api/user-exams/active")).StatusCode);
-        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await b.GetAsync($"/api/user-exams/{row.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await b.GetAsync($"/api/user-exams/{row.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await b.PutAsJsonAsync($"/api/user-exams/{row.Id}", new UpdatePreparationRequest(20, Future))).StatusCode);
         Assert.Equal(80, (await a.GetFromJsonAsync<PreparationDto>("/api/user-exams/active"))!.TargetNet);
     }
@@ -137,7 +137,7 @@ public sealed class PreparationTests
         await using var db = factory.CreateDatabase(); Assert.Equal(2, await db.UserExams.CountAsync());
         Assert.Equal(next.Id, (await db.UserExams.SingleAsync(x => x.IsActive)).Id);
         Assert.False((await db.UserExams.SingleAsync(x => x.Id == first.Id)).IsActive);
-        Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync($"/api/user-exams/{first.Id}", new UpdatePreparationRequest(75, Future))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync($"/api/user-exams/{first.Id}", new UpdatePreparationRequest(75, Future))).StatusCode);
     }
     [Fact]
     public async Task Invalid_replacement_does_not_deactivate_previous_preparation()
