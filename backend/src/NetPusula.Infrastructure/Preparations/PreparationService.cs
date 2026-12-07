@@ -10,7 +10,7 @@ public static class ExamTargetLimit
 {
     public static async Task<decimal?> GetAsync(NetPusulaDbContext db, Exam exam, CancellationToken ct)
     {
-        if (!exam.HasCompleteSectionConfiguration) return null;
+        if (exam.RequiresProfile || !exam.HasCompleteSectionConfiguration) return null;
         var sections = await db.ExamSections.AsNoTracking().Where(x => x.ExamId == exam.Id).ToListAsync(ct);
         // Missing/retired/grouped configurations cannot safely claim a single complete total.
         return sections.Count > 0 && sections.All(x => x.IsActive && x.GroupCode == null)
@@ -35,13 +35,21 @@ public sealed class PreparationService(NetPusulaDbContext db, TimeProvider clock
             if (user is null) return new(Failure: PreparationFailure.NotFound);
             var exam = await db.Exams.SingleOrDefaultAsync(x => x.Id == request.ExamId && x.IsActive, ct);
             if (exam is null) return new(Failure: PreparationFailure.NotFound);
+            ProfileSelection? selection = null;
+            if (exam.RequiresProfile) {
+                if (request.ExamProfileId is not Guid profileId ||
+                    (selection = await ExamProfileResolver.ResolveAsync(db,exam.Id,profileId,request.AlternativeSectionIds ?? [],ct)) is null)
+                    return new(Failure:PreparationFailure.Validation,Errors:new() {["examProfileId"]=["Select a valid profile and exactly one option per alternative group."]});
+            } else if(request.ExamProfileId is not null || request.AlternativeSectionIds is {Length:>0})
+                return new(Failure:PreparationFailure.Validation,Errors:new() {["examProfileId"]=["This exam does not accept profile selections."]});
             if (!exam.IsSelectable || !exam.HasCompleteSectionConfiguration) return new(Failure: PreparationFailure.Conflict);
             var errors = PreparationRules.Validate(request.TargetNet, request.ExamDate,
-                await ExamTargetLimit.GetAsync(db, exam, ct), PreparationRules.Today(clock.GetUtcNow()));
+                selection?.QuestionCapacity ?? await ExamTargetLimit.GetAsync(db, exam, ct), PreparationRules.Today(clock.GetUtcNow()));
             if (errors.Count > 0) return new(Failure: PreparationFailure.Validation, Errors: errors);
             var current = await db.UserExams.SingleOrDefaultAsync(x => x.UserId == userId && x.IsActive, ct);
             // Retry after a lost POST response (or concurrent identical submissions) is a no-op.
-            if (current is not null && current.ExamId == request.ExamId && current.TargetNet == request.TargetNet && current.ExamDate == request.ExamDate)
+            if (current is not null && current.ExamId == request.ExamId && current.TargetNet == request.TargetNet && current.ExamDate == request.ExamDate && current.ExamProfileId == request.ExamProfileId &&
+                UserExam.ReadSelectedSections(current.SelectedSectionIdsJson).SequenceEqual(selection?.SectionIds ?? []))
             {
                 await tx.CommitAsync(ct);
                 return new(await DtoAsync(current, ct));
@@ -51,7 +59,7 @@ public sealed class PreparationService(NetPusulaDbContext db, TimeProvider clock
                 current.Deactivate();
                 await db.SaveChangesAsync(ct); // Release partial-index slot before inserting, in the SAME transaction.
             }
-            var row = new UserExam(user, exam, request.TargetNet, request.ExamDate);
+            var row = new UserExam(user, exam, request.TargetNet, request.ExamDate, selection);
             db.UserExams.Add(row);
             await db.SaveChangesAsync(ct);
             var dto = await DtoAsync(row, ct);
@@ -74,7 +82,7 @@ public sealed class PreparationService(NetPusulaDbContext db, TimeProvider clock
             if (!row.IsActive) return new(Failure: PreparationFailure.Conflict);
             var exam = await db.Exams.SingleAsync(x => x.Id == row.ExamId, ct);
             var errors = PreparationRules.Validate(request.TargetNet, request.ExamDate,
-                await ExamTargetLimit.GetAsync(db, exam, ct), PreparationRules.Today(clock.GetUtcNow()));
+                row.ProfileQuestionCapacity ?? await ExamTargetLimit.GetAsync(db, exam, ct), PreparationRules.Today(clock.GetUtcNow()));
             if (errors.Count > 0) return new(Failure: PreparationFailure.Validation, Errors: errors);
             row.UpdateGoal(request.TargetNet, request.ExamDate);
             await db.SaveChangesAsync(ct);
@@ -100,8 +108,9 @@ public sealed class PreparationService(NetPusulaDbContext db, TimeProvider clock
     private async Task<PreparationDto> DtoAsync(UserExam row, CancellationToken ct)
     {
         var exam = await db.Exams.AsNoTracking().SingleAsync(x => x.Id == row.ExamId, ct);
-        return new(row.Id, new(exam.Id, exam.Code, exam.Name, await ExamTargetLimit.GetAsync(db, exam, ct)),
-            row.TargetNet, row.ExamDate, row.CreatedAtUtc, row.UpdatedAtUtc);
+        return new(row.Id, new(exam.Id, exam.Code, exam.Name, row.ProfileQuestionCapacity ?? await ExamTargetLimit.GetAsync(db, exam, ct)),
+            row.TargetNet, row.ExamDate, row.CreatedAtUtc, row.UpdatedAtUtc, row.ExamProfileId,
+            row.ProfileCatalogVersion, row.SelectedSectionIdsJson is null ? null : UserExam.ReadSelectedSections(row.SelectedSectionIdsJson));
     }
     private static bool IsConflict(Exception? e) => e is PostgresException { SqlState: "23505" or "40001" or "40P01" }
         || (e is DbException && e.GetType().Name == "SqliteException" &&

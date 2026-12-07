@@ -3,12 +3,14 @@ using System.Text.Json.Serialization;
 namespace NetPusula.Application.Preparations;
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record CreatePreparationRequest(Guid ExamId, decimal TargetNet, DateOnly ExamDate);
+public sealed record CreatePreparationRequest(Guid ExamId, decimal TargetNet, DateOnly ExamDate,
+    Guid? ExamProfileId = null, Guid[]? AlternativeSectionIds = null);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record UpdatePreparationRequest(decimal TargetNet, DateOnly ExamDate);
 public sealed record PreparationExamDto(Guid Id, string Code, string Name, decimal? MaximumTargetNet);
 public sealed record PreparationDto(Guid Id, PreparationExamDto Exam, decimal TargetNet, DateOnly ExamDate,
-    DateTime CreatedAtUtc, DateTime? UpdatedAtUtc);
+    DateTime CreatedAtUtc, DateTime? UpdatedAtUtc, Guid? ExamProfileId = null,
+    int? ProfileCatalogVersion = null, IReadOnlyList<Guid>? SelectedSectionIds = null);
 public enum PreparationFailure { None, Validation, NotFound, Conflict }
 public sealed record PreparationResult(PreparationDto? Value = null,
     PreparationFailure Failure = PreparationFailure.None, Dictionary<string, string[]>? Errors = null);

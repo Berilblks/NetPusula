@@ -26,11 +26,11 @@ public sealed class ExamCatalogTests
         await using var store = new TestDatabase(); await using var db = store.CreateContext();
         var exam = await db.Exams.SingleAsync(e => e.Id == Id(number));
         Assert.Equal(code, exam.Code); Assert.Equal(ready, exam.IsSelectable);
-        Assert.Equal(ready, exam.HasCompleteSectionConfiguration);
+        Assert.True(exam.HasCompleteSectionConfiguration);
         Assert.Equal(number >= 7 ? "KPSS" : code, exam.CategoryCode);
-        Assert.Equal(1, exam.CatalogVersion); Assert.StartsWith("https://dokuman.osym.gov.tr/", exam.SourceReference);
+        Assert.Equal(number is 5 or 6 ? 2 : 1, exam.CatalogVersion); Assert.StartsWith("https://dokuman.osym.gov.tr/", exam.SourceReference);
         Assert.Equal(ready, exam.UnavailableReason is null);
-        var sections = await db.ExamSections.Where(s => s.ExamId == exam.Id).OrderBy(s => s.SortOrder).ToListAsync();
+        var sections = await db.ExamSections.Where(s => s.ExamId == exam.Id && s.Id != Id(510) && s.Id != Id(511)).OrderBy(s => s.SortOrder).ToListAsync();
         Assert.Equal(count, sections.Count); Assert.Equal(total, sections.Sum(s => s.QuestionCount));
         Assert.Equal(Enumerable.Range(1, count).Select(n => Id(number * 100 + n)), sections.Select(s => s.Id));
         Assert.All(sections, s => {
@@ -51,7 +51,7 @@ public sealed class ExamCatalogTests
     {
         await using var store = new TestDatabase(); await using var db = store.CreateContext();
         var ids = (await db.Exams.Select(e => e.Id).ToListAsync()).Concat(await db.ExamSections.Select(s => s.Id).ToListAsync()).ToList();
-        Assert.Equal(29, ids.Count); Assert.Equal(29, ids.Distinct().Count());
+        Assert.Equal(57, ids.Count); Assert.Equal(57, ids.Distinct().Count());
         foreach (var number in new[] {1,2}) {
             var exam = await db.Exams.SingleAsync(e => e.Id == Id(number));
             Assert.False(exam.IsSelectable); Assert.True(exam.IsActive);
@@ -90,7 +90,7 @@ public sealed class ExamCatalogTests
         Assert.DoesNotContain(catalogue, e => e.Id == exam.Id);
         var detail = (await client.GetFromJsonAsync<ExamDto>($"/api/exams/{exam.Id}"))!;
         Assert.False(detail.IsSelectable); Assert.NotNull(detail.UnavailableReason);
-        Assert.Equal(HttpStatusCode.Conflict,(await client.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(exam.Id,50,date))).StatusCode);
+        Assert.Equal(number is 5 or 6 ? HttpStatusCode.BadRequest : HttpStatusCode.Conflict,(await client.PostAsJsonAsync("/api/user-exams",new CreatePreparationRequest(exam.Id,50,date))).StatusCode);
         Assert.Equal(prep.Id,(await client.GetFromJsonAsync<PreparationDto>("/api/user-exams/active"))!.Id);
         var request = new SaveMockExamRequest("Historical edit",DateOnly.FromDateTime(DateTime.UtcNow),null,
             [new MockResultRequest(section.Id,1,0)]);

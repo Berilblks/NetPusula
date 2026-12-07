@@ -19,6 +19,7 @@ public sealed class Exam : Entity
     // Catalogue maintainers must explicitly verify completeness; section presence alone is insufficient.
     public bool HasCompleteSectionConfiguration { get; private set; }
     public string CategoryCode { get; private set; } = null!;
+    public bool RequiresProfile { get; private set; }
     public int CatalogVersion { get; private set; }
     public string? SourceReference { get; private set; }
     public bool IsSelectable { get; private set; }

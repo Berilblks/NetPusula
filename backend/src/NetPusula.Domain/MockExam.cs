@@ -10,6 +10,9 @@ public sealed class MockExam : Entity
             throw new ArgumentException("TakenAtUtc must be UTC.", nameof(takenAtUtc));
         UserExamId = preparation.Id;
         ExamId = preparation.ExamId;
+        ExamProfileIdSnapshot = preparation.ExamProfileId;
+        ProfileCatalogVersionSnapshot = preparation.ProfileCatalogVersion;
+        SelectedSectionIdsSnapshot = preparation.SelectedSectionIdsJson;
         Name = Guard.Text(name, 200);
         TakenAtUtc = takenAtUtc;
         Notes = notes is null ? null : Guard.Text(notes, 4000);
@@ -23,6 +26,9 @@ public sealed class MockExam : Entity
         Notes = string.IsNullOrWhiteSpace(notes) ? null : Guard.Text(notes, 4000);
     }
 
+    public Guid? ExamProfileIdSnapshot { get; private set; }
+    public int? ProfileCatalogVersionSnapshot { get; private set; }
+    public string? SelectedSectionIdsSnapshot { get; private set; }
     public Guid UserExamId { get; private set; }
     // Shared FK component enforces exam membership in the database.
     public Guid ExamId { get; private set; }

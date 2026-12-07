@@ -14,10 +14,11 @@ public sealed class StatisticsService(NetPusulaDbContext db) : IStatisticsServic
         var limit = range switch { "5" => 5, "10" => 10, "20" => 20, "all" => AllLimit, _ => throw new ArgumentException("Invalid range", nameof(range)) };
         await using var tx = await db.Database.BeginTransactionAsync(db.Database.IsNpgsql() ? IsolationLevel.RepeatableRead : IsolationLevel.Serializable, ct);
         var prep = await db.UserExams.AsNoTracking().Where(p => p.UserId == userId && p.IsActive)
-            .Select(p => new { p.Id, p.ExamId, p.TargetNet }).SingleOrDefaultAsync(ct);
+            .Select(p => new { p.Id, p.ExamId, p.ExamProfileId, p.SelectedSectionIdsJson, p.TargetNet }).SingleOrDefaultAsync(ct);
         if (prep is null) return null;
+        var selectedIds = UserExam.ReadSelectedSections(prep.SelectedSectionIdsJson);
         var available = await db.MockExams.CountAsync(m => m.UserExamId == prep.Id, ct);
-        var catalog = await db.ExamSections.AsNoTracking().Where(s => s.ExamId == prep.ExamId && s.IsActive)
+        var catalog = await db.ExamSections.AsNoTracking().Where(s => s.ExamId == prep.ExamId && s.IsActive && (prep.ExamProfileId == null || selectedIds.Contains(s.Id)))
             .OrderBy(s => s.SortOrder).ThenBy(s => s.Code)
             .Select(s => new { s.Id, s.Code, s.Name, s.GroupCode, s.GroupName, s.QuestionCount }).ToListAsync(ct);
         var sections = catalog.ToDictionary(s => s.Id, s => new Section(s.Id,s.Code,s.Name,s.GroupCode,s.GroupName,true,s.QuestionCount));

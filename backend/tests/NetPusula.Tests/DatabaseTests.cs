@@ -102,8 +102,8 @@ public sealed class DatabaseTests
         await using var database = new TestDatabase();
         await using var db = database.CreateContext();
         Assert.False(await db.Database.EnsureCreatedAsync());
-        Assert.Equal(9, await db.Exams.CountAsync());
-        Assert.Equal(20, await db.ExamSections.CountAsync());
+        Assert.Equal(12, await db.Exams.CountAsync());
+        Assert.Equal(45, await db.ExamSections.CountAsync());
         var section = await db.ExamSections.FirstAsync();
         await Assert.ThrowsAsync<SqliteException>(() => db.Database.ExecuteSqlInterpolatedAsync(
             $"UPDATE \"ExamSections\" SET \"PenaltyDivisor\" = {0} WHERE \"Id\" = {section.Id}"));

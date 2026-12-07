@@ -62,7 +62,7 @@ public sealed class CatalogMigrationTests
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.Equal(2, await db.Users.CountAsync()); Assert.Equal(2, await db.UserExams.CountAsync());
         Assert.Equal(1, await db.MockExams.CountAsync()); Assert.Equal(1, await db.MockExamResults.CountAsync());
-        Assert.Equal(9, await db.Exams.CountAsync()); Assert.Equal(20, await db.ExamSections.CountAsync());
+        Assert.Equal(12, await db.Exams.CountAsync()); Assert.Equal(45, await db.ExamSections.CountAsync());
         var old=await db.MockExamResults.SingleAsync();
         Assert.Equal(result,old.Id); Assert.Equal(mock,old.MockExamId); Assert.Equal(section,old.ExamSectionId);
         Assert.Equal(ScoringMode.Penalized,old.ScoringModeSnapshot); Assert.Equal(3m,old.PenaltyDivisorSnapshot);

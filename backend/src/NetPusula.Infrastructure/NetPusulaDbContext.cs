@@ -7,6 +7,8 @@ public sealed class NetPusulaDbContext(DbContextOptions<NetPusulaDbContext> opti
 {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<ExamProfile> ExamProfiles => Set<ExamProfile>();
+    public DbSet<ExamProfileSection> ExamProfileSections => Set<ExamProfileSection>();
     public DbSet<Exam> Exams => Set<Exam>();
     public DbSet<ExamSection> ExamSections => Set<ExamSection>();
     public DbSet<UserExam> UserExams => Set<UserExam>();
@@ -18,6 +20,7 @@ public sealed class NetPusulaDbContext(DbContextOptions<NetPusulaDbContext> opti
         DomainModelConfiguration.Configure(modelBuilder);
         Auth.RefreshTokenConfiguration.Configure(modelBuilder);
         ExamSeed.Configure(modelBuilder);
+        ExamProfileSeed.Configure(modelBuilder);
     }
 
     private void PrepareChanges()

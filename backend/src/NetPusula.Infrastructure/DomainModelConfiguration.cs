@@ -55,7 +55,26 @@ internal static class DomainModelConfiguration
             t.HasCheckConstraint("CK_ExamSections_Group", "(\"GroupCode\" IS NULL AND \"GroupName\" IS NULL) OR (\"GroupCode\" IS NOT NULL AND \"GroupName\" IS NOT NULL)");
         });
 
+        var profile = Base<ExamProfile>(model, "ExamProfiles");
+        profile.Property(x=>x.Code).HasMaxLength(64).IsRequired();
+        profile.Property(x=>x.Name).HasMaxLength(200).IsRequired();
+        profile.Property(x=>x.LanguageCode).HasMaxLength(8);
+        profile.HasAlternateKey(x=>new { x.Id,x.ExamId });
+        profile.HasIndex(x=>new { x.ExamId,x.Code }).IsUnique();
+        profile.HasOne<Exam>().WithMany().HasForeignKey(x=>x.ExamId).OnDelete(DeleteBehavior.Restrict);
+        var member=model.Entity<ExamProfileSection>();
+        member.ToTable("ExamProfileSections");
+        member.HasKey(x=>new {x.ExamProfileId,x.ExamSectionId});
+        member.Property(x=>x.AlternativeGroupCode).HasMaxLength(64);
+        member.HasOne<ExamProfile>().WithMany().HasForeignKey(x=>new {x.ExamProfileId,x.ExamId})
+            .HasPrincipalKey(x=>new {x.Id,x.ExamId}).OnDelete(DeleteBehavior.Restrict);
+        member.HasOne<ExamSection>().WithMany().HasForeignKey(x=>new {x.ExamSectionId,x.ExamId})
+            .HasPrincipalKey(x=>new {x.Id,x.ExamId}).OnDelete(DeleteBehavior.Restrict);
+
         var preparation = Base<UserExam>(model, "UserExams");
+        preparation.Property(x=>x.SelectedSectionIdsJson).HasMaxLength(8000);
+        preparation.HasOne<ExamProfile>().WithMany().HasForeignKey(x=>new {x.ExamProfileId,x.ExamId})
+            .HasPrincipalKey(x=>new {x.Id,x.ExamId}).OnDelete(DeleteBehavior.Restrict);
         preparation.Property(x => x.TargetNet).HasPrecision(12, 4);
         preparation.Property(x => x.ExamDate).HasColumnType("date");
         preparation.HasAlternateKey(x => new { x.Id, x.ExamId });
@@ -67,6 +86,7 @@ internal static class DomainModelConfiguration
         preparation.ToTable(t => t.HasCheckConstraint("CK_UserExams_TargetNet", "\"TargetNet\" >= 0"));
 
         var mock = Base<MockExam>(model, "MockExams");
+        mock.Property(x=>x.SelectedSectionIdsSnapshot).HasMaxLength(8000);
         mock.Property(x => x.Name).HasMaxLength(200).IsRequired();
         mock.Property(x => x.Notes).HasMaxLength(4000);
         mock.Property(x => x.TakenAtUtc).HasColumnType("timestamp with time zone");

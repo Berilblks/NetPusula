@@ -61,6 +61,9 @@ namespace NetPusula.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<bool>("RequiresProfile")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
 
@@ -96,6 +99,7 @@ namespace NetPusula.Infrastructure.Migrations
                             IsActive = true,
                             IsSelectable = false,
                             Name = "Yükseköğretim Kurumları Sınavı",
+                            RequiresProfile = false,
                             SortOrder = 10,
                             SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf",
                             UnavailableReason = "SubtypeSelectionRequired"
@@ -111,6 +115,7 @@ namespace NetPusula.Infrastructure.Migrations
                             IsActive = true,
                             IsSelectable = false,
                             Name = "Kamu Personel Seçme Sınavı",
+                            RequiresProfile = false,
                             SortOrder = 20,
                             SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf",
                             UnavailableReason = "SubtypeSelectionRequired"
@@ -126,6 +131,7 @@ namespace NetPusula.Infrastructure.Migrations
                             IsActive = true,
                             IsSelectable = true,
                             Name = "Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı",
+                            RequiresProfile = false,
                             SortOrder = 30,
                             SourceReference = "https://dokuman.osym.gov.tr/web/2026/10/basvuru-kilavuzu-pijez5-06105839.pdf"
                         },
@@ -140,38 +146,41 @@ namespace NetPusula.Infrastructure.Migrations
                             IsActive = true,
                             IsSelectable = true,
                             Name = "Dikey Geçiş Sınavı",
+                            RequiresProfile = false,
                             SortOrder = 40,
                             SourceReference = "https://dokuman.osym.gov.tr/web/2026/7/genel-bilgiler-temel-lke-ve-kurallar-q1jd4s-30102212.pdf"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000005"),
-                            CatalogVersion = 1,
+                            CatalogVersion = 2,
                             CategoryCode = "MSU",
                             Code = "MSU",
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
-                            HasCompleteSectionConfiguration = false,
+                            HasCompleteSectionConfiguration = true,
                             IsActive = true,
                             IsSelectable = false,
                             Name = "Millî Savunma Üniversitesi Askerî Öğrenci Aday Belirleme Sınavı",
+                            RequiresProfile = true,
                             SortOrder = 50,
                             SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf",
-                            UnavailableReason = "AlternativeSelectionRequired"
+                            UnavailableReason = "ClientIntegrationRequired"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000006"),
-                            CatalogVersion = 1,
+                            CatalogVersion = 2,
                             CategoryCode = "YDS",
                             Code = "YDS",
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
-                            HasCompleteSectionConfiguration = false,
+                            HasCompleteSectionConfiguration = true,
                             IsActive = true,
                             IsSelectable = false,
                             Name = "Yabancı Dil Bilgisi Seviye Tespit Sınavı",
+                            RequiresProfile = true,
                             SortOrder = 60,
                             SourceReference = "https://dokuman.osym.gov.tr/web/2026/9/basvuru-kilavuzu-8g5h1l-29160339.pdf",
-                            UnavailableReason = "LanguageSelectionRequired"
+                            UnavailableReason = "ClientIntegrationRequired"
                         },
                         new
                         {
@@ -184,6 +193,7 @@ namespace NetPusula.Infrastructure.Migrations
                             IsActive = true,
                             IsSelectable = true,
                             Name = "KPSS Lisans GY-GK",
+                            RequiresProfile = false,
                             SortOrder = 70,
                             SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
                         },
@@ -198,6 +208,7 @@ namespace NetPusula.Infrastructure.Migrations
                             IsActive = true,
                             IsSelectable = true,
                             Name = "KPSS Ön Lisans GY-GK",
+                            RequiresProfile = false,
                             SortOrder = 80,
                             SourceReference = "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-fqs59p-13083438.pdf"
                         },
@@ -212,8 +223,654 @@ namespace NetPusula.Infrastructure.Migrations
                             IsActive = true,
                             IsSelectable = true,
                             Name = "KPSS Ortaöğretim GY-GK",
+                            RequiresProfile = false,
                             SortOrder = 90,
                             SourceReference = "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-ci4pae-27090228.pdf"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000010"),
+                            CatalogVersion = 1,
+                            CategoryCode = "YKS",
+                            Code = "TYT",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            HasCompleteSectionConfiguration = true,
+                            IsActive = true,
+                            IsSelectable = false,
+                            Name = "YKS TYT",
+                            RequiresProfile = true,
+                            SortOrder = 100,
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf",
+                            UnavailableReason = "ClientIntegrationRequired"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000011"),
+                            CatalogVersion = 1,
+                            CategoryCode = "YKS",
+                            Code = "AYT",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            HasCompleteSectionConfiguration = true,
+                            IsActive = true,
+                            IsSelectable = false,
+                            Name = "YKS AYT",
+                            RequiresProfile = true,
+                            SortOrder = 110,
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf",
+                            UnavailableReason = "ClientIntegrationRequired"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000012"),
+                            CatalogVersion = 1,
+                            CategoryCode = "YKS",
+                            Code = "YDT",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            HasCompleteSectionConfiguration = true,
+                            IsActive = true,
+                            IsSelectable = false,
+                            Name = "YKS YDT",
+                            RequiresProfile = true,
+                            SortOrder = 120,
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf",
+                            UnavailableReason = "ClientIntegrationRequired"
+                        });
+                });
+
+            modelBuilder.Entity("NetPusula.Domain.ExamProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CatalogVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LanguageCode")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExamId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("ExamProfiles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000010001"),
+                            CatalogVersion = 1,
+                            Code = "GENEL",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            IsActive = true,
+                            Name = "TYT"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000011001"),
+                            CatalogVersion = 1,
+                            Code = "SAY",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            IsActive = true,
+                            Name = "Sayısal"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000011002"),
+                            CatalogVersion = 1,
+                            Code = "EA",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            IsActive = true,
+                            Name = "Eşit Ağırlık"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000011003"),
+                            CatalogVersion = 1,
+                            Code = "SOZ",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            IsActive = true,
+                            Name = "Sözel"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000005001"),
+                            CatalogVersion = 2,
+                            Code = "GENEL",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "MSÜ"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006001"),
+                            CatalogVersion = 2,
+                            Code = "DE",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "DE",
+                            Name = "Almanca"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000012001"),
+                            CatalogVersion = 1,
+                            Code = "DE",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012"),
+                            IsActive = true,
+                            LanguageCode = "DE",
+                            Name = "Almanca"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006002"),
+                            CatalogVersion = 2,
+                            Code = "AR",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "AR",
+                            Name = "Arapça"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000012002"),
+                            CatalogVersion = 1,
+                            Code = "AR",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012"),
+                            IsActive = true,
+                            LanguageCode = "AR",
+                            Name = "Arapça"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006003"),
+                            CatalogVersion = 2,
+                            Code = "FR",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "FR",
+                            Name = "Fransızca"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000012003"),
+                            CatalogVersion = 1,
+                            Code = "FR",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012"),
+                            IsActive = true,
+                            LanguageCode = "FR",
+                            Name = "Fransızca"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006004"),
+                            CatalogVersion = 2,
+                            Code = "EN",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "EN",
+                            Name = "İngilizce"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000012004"),
+                            CatalogVersion = 1,
+                            Code = "EN",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012"),
+                            IsActive = true,
+                            LanguageCode = "EN",
+                            Name = "İngilizce"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006005"),
+                            CatalogVersion = 2,
+                            Code = "RU",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "RU",
+                            Name = "Rusça"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000012005"),
+                            CatalogVersion = 1,
+                            Code = "RU",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012"),
+                            IsActive = true,
+                            LanguageCode = "RU",
+                            Name = "Rusça"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006006"),
+                            CatalogVersion = 2,
+                            Code = "FA",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "FA",
+                            Name = "Farsça"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006007"),
+                            CatalogVersion = 2,
+                            Code = "EL",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "EL",
+                            Name = "Yunanca"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006008"),
+                            CatalogVersion = 2,
+                            Code = "BG",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "BG",
+                            Name = "Bulgarca"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006009"),
+                            CatalogVersion = 2,
+                            Code = "ES",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "ES",
+                            Name = "İspanyolca"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000006010"),
+                            CatalogVersion = 2,
+                            Code = "IT",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            LanguageCode = "IT",
+                            Name = "İtalyanca"
+                        });
+                });
+
+            modelBuilder.Entity("NetPusula.Domain.ExamProfileSection", b =>
+                {
+                    b.Property<Guid>("ExamProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ExamSectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AlternativeGroupCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ExamProfileId", "ExamSectionId");
+
+                    b.HasIndex("ExamProfileId", "ExamId");
+
+                    b.HasIndex("ExamSectionId", "ExamId");
+
+                    b.ToTable("ExamProfileSections", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001001"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001002"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001003"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001004"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001005"),
+                            AlternativeGroupCode = "DIN_ALTERNATIFI",
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001006"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001007"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001008"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001009"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000010001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001010"),
+                            AlternativeGroupCode = "DIN_ALTERNATIFI",
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001108"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001109"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001110"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001111"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011002"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001101"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011002"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001102"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011002"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001103"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011002"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001108"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001101"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001102"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001103"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001104"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001105"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001106"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001107"),
+                            AlternativeGroupCode = "DIN_ALTERNATIFI",
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000011003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001112"),
+                            AlternativeGroupCode = "DIN_ALTERNATIFI",
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000501"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000502"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000503"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000504"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000506"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000507"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000508"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000509"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000510"),
+                            AlternativeGroupCode = "DIN_ALTERNATIFI",
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000005001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000511"),
+                            AlternativeGroupCode = "DIN_ALTERNATIFI",
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000012001"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001201"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006002"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000012002"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001201"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000012003"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001201"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006004"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000012004"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001201"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006005"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000012005"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000001201"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006006"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006007"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006008"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006009"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
+                        },
+                        new
+                        {
+                            ExamProfileId = new Guid("00000000-0000-0000-0000-000000006010"),
+                            ExamSectionId = new Guid("00000000-0000-0000-0000-000000000601"),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006")
                         });
                 });
 
@@ -540,6 +1197,375 @@ namespace NetPusula.Infrastructure.Migrations
                             QuestionCount = 80,
                             ScoringMode = 1,
                             SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001001"),
+                            Code = "TURKCE",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "TURKCE",
+                            GroupName = "Türkçe",
+                            IsActive = true,
+                            Name = "Türkçe",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 40,
+                            ScoringMode = 0,
+                            SortOrder = 0
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001002"),
+                            Code = "TARIH",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "SOSYAL",
+                            GroupName = "Sosyal Bilimler",
+                            IsActive = true,
+                            Name = "Tarih",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001003"),
+                            Code = "COGRAFYA",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "SOSYAL",
+                            GroupName = "Sosyal Bilimler",
+                            IsActive = true,
+                            Name = "Coğrafya",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001004"),
+                            Code = "FELSEFE",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "SOSYAL",
+                            GroupName = "Sosyal Bilimler",
+                            IsActive = true,
+                            Name = "Felsefe",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 30
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001005"),
+                            Code = "DIN",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "SOSYAL",
+                            GroupName = "Sosyal Bilimler",
+                            IsActive = true,
+                            Name = "Din Kültürü",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 40
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001006"),
+                            Code = "MATEMATIK",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "MATEMATIK",
+                            GroupName = "Temel Matematik",
+                            IsActive = true,
+                            Name = "Temel Matematik",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 40,
+                            ScoringMode = 0,
+                            SortOrder = 50
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001007"),
+                            Code = "FIZIK",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "FEN",
+                            GroupName = "Fen Bilimleri",
+                            IsActive = true,
+                            Name = "Fizik",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 7,
+                            ScoringMode = 0,
+                            SortOrder = 60
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001008"),
+                            Code = "KIMYA",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "FEN",
+                            GroupName = "Fen Bilimleri",
+                            IsActive = true,
+                            Name = "Kimya",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 7,
+                            ScoringMode = 0,
+                            SortOrder = 70
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001009"),
+                            Code = "BIYOLOJI",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "FEN",
+                            GroupName = "Fen Bilimleri",
+                            IsActive = true,
+                            Name = "Biyoloji",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 6,
+                            ScoringMode = 0,
+                            SortOrder = 80
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001010"),
+                            Code = "ALTERNATIF_FELSEFE",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000010"),
+                            GroupCode = "SOSYAL",
+                            GroupName = "Sosyal Bilimler",
+                            IsActive = true,
+                            Name = "Alternatif Felsefe",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 90
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001101"),
+                            Code = "EDEBIYAT",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "EDEBIYAT_SOSYAL1",
+                            GroupName = "Edebiyat – Sosyal Bilimler 1",
+                            IsActive = true,
+                            Name = "Türk Dili ve Edebiyatı",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 24,
+                            ScoringMode = 0,
+                            SortOrder = 0
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001102"),
+                            Code = "TARIH1",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "EDEBIYAT_SOSYAL1",
+                            GroupName = "Edebiyat – Sosyal Bilimler 1",
+                            IsActive = true,
+                            Name = "Tarih 1",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 10,
+                            ScoringMode = 0,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001103"),
+                            Code = "COGRAFYA1",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "EDEBIYAT_SOSYAL1",
+                            GroupName = "Edebiyat – Sosyal Bilimler 1",
+                            IsActive = true,
+                            Name = "Coğrafya 1",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 6,
+                            ScoringMode = 0,
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001104"),
+                            Code = "TARIH2",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "SOSYAL2",
+                            GroupName = "Sosyal Bilimler 2",
+                            IsActive = true,
+                            Name = "Tarih 2",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 11,
+                            ScoringMode = 0,
+                            SortOrder = 30
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001105"),
+                            Code = "COGRAFYA2",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "SOSYAL2",
+                            GroupName = "Sosyal Bilimler 2",
+                            IsActive = true,
+                            Name = "Coğrafya 2",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 11,
+                            ScoringMode = 0,
+                            SortOrder = 40
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001106"),
+                            Code = "FELSEFE_GRUBU",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "SOSYAL2",
+                            GroupName = "Sosyal Bilimler 2",
+                            IsActive = true,
+                            Name = "Felsefe Grubu",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 12,
+                            ScoringMode = 0,
+                            SortOrder = 50
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001107"),
+                            Code = "DIN",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "SOSYAL2",
+                            GroupName = "Sosyal Bilimler 2",
+                            IsActive = true,
+                            Name = "Din Kültürü",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 6,
+                            ScoringMode = 0,
+                            SortOrder = 60
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001108"),
+                            Code = "MATEMATIK",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "MATEMATIK",
+                            GroupName = "Matematik",
+                            IsActive = true,
+                            Name = "Matematik",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 40,
+                            ScoringMode = 0,
+                            SortOrder = 70
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001109"),
+                            Code = "FIZIK",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "FEN",
+                            GroupName = "Fen Bilimleri",
+                            IsActive = true,
+                            Name = "Fizik",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 14,
+                            ScoringMode = 0,
+                            SortOrder = 80
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001110"),
+                            Code = "KIMYA",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "FEN",
+                            GroupName = "Fen Bilimleri",
+                            IsActive = true,
+                            Name = "Kimya",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 13,
+                            ScoringMode = 0,
+                            SortOrder = 90
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001111"),
+                            Code = "BIYOLOJI",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "FEN",
+                            GroupName = "Fen Bilimleri",
+                            IsActive = true,
+                            Name = "Biyoloji",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 13,
+                            ScoringMode = 0,
+                            SortOrder = 100
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001112"),
+                            Code = "ALTERNATIF_FELSEFE",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000011"),
+                            GroupCode = "SOSYAL2",
+                            GroupName = "Sosyal Bilimler 2",
+                            IsActive = true,
+                            Name = "Alternatif Felsefe Grubu",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 6,
+                            ScoringMode = 0,
+                            SortOrder = 110
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000510"),
+                            Code = "DIN",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Din Kültürü",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 50
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000511"),
+                            Code = "ALTERNATIF_FELSEFE",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Alternatif Felsefe",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 50
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001201"),
+                            Code = "YABANCI_DIL",
+                            CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000012"),
+                            IsActive = true,
+                            Name = "Yabancı Dil Testi",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 80,
+                            ScoringMode = 0,
+                            SortOrder = 10
                         });
                 });
 
@@ -554,6 +1580,9 @@ namespace NetPusula.Infrastructure.Migrations
                     b.Property<Guid>("ExamId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ExamProfileIdSnapshot")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -562,6 +1591,13 @@ namespace NetPusula.Infrastructure.Migrations
                     b.Property<string>("Notes")
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
+
+                    b.Property<int?>("ProfileCatalogVersionSnapshot")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SelectedSectionIdsSnapshot")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
 
                     b.Property<DateTime>("TakenAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -767,8 +1803,21 @@ namespace NetPusula.Infrastructure.Migrations
                     b.Property<Guid>("ExamId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ExamProfileId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<int?>("ProfileCatalogVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ProfileQuestionCapacity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SelectedSectionIdsJson")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
 
                     b.Property<decimal>("TargetNet")
                         .HasPrecision(12, 4)
@@ -789,12 +1838,40 @@ namespace NetPusula.Infrastructure.Migrations
                         .HasDatabaseName("UX_UserExams_OneActivePerUser")
                         .HasFilter("\"IsActive\" = TRUE");
 
+                    b.HasIndex("ExamProfileId", "ExamId");
+
                     b.HasIndex("UserId", "IsActive");
 
                     b.ToTable("UserExams", null, t =>
                         {
                             t.HasCheckConstraint("CK_UserExams_TargetNet", "\"TargetNet\" >= 0");
                         });
+                });
+
+            modelBuilder.Entity("NetPusula.Domain.ExamProfile", b =>
+                {
+                    b.HasOne("NetPusula.Domain.Exam", null)
+                        .WithMany()
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NetPusula.Domain.ExamProfileSection", b =>
+                {
+                    b.HasOne("NetPusula.Domain.ExamProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ExamProfileId", "ExamId")
+                        .HasPrincipalKey("Id", "ExamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NetPusula.Domain.ExamSection", null)
+                        .WithMany()
+                        .HasForeignKey("ExamSectionId", "ExamId")
+                        .HasPrincipalKey("Id", "ExamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("NetPusula.Domain.ExamSection", b =>
@@ -860,6 +1937,12 @@ namespace NetPusula.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("NetPusula.Domain.ExamProfile", null)
+                        .WithMany()
+                        .HasForeignKey("ExamProfileId", "ExamId")
+                        .HasPrincipalKey("Id", "ExamId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 #pragma warning restore 612, 618
         }

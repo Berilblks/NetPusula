@@ -31,12 +31,13 @@ internal static class ExamSeed
                 Code = code,
                 Name = name,
                 IsActive = true,
-                HasCompleteSectionConfiguration = number is 3 or 4 or 7 or 8 or 9,
+                HasCompleteSectionConfiguration = number >= 3,
                 CategoryCode = code.StartsWith("KPSS") ? "KPSS" : code,
-                CatalogVersion = 1,
+                RequiresProfile = number is 5 or 6,
+                CatalogVersion = number is 5 or 6 ? 2 : 1,
                 SourceReference = Source(number),
                 IsSelectable = number is 3 or 4 or 7 or 8 or 9,
-                UnavailableReason = number switch { 1 or 2 => "SubtypeSelectionRequired", 5 => "AlternativeSelectionRequired", 6 => "LanguageSelectionRequired", _ => (string?)null },
+                UnavailableReason = number switch { 1 or 2 => "SubtypeSelectionRequired", 5 or 6 => "ClientIntegrationRequired", _ => (string?)null },
                 SortOrder = number * 10,
                 CreatedAtUtc = Created
             });

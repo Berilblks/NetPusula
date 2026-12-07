@@ -61,9 +61,12 @@ public sealed class MockExamService(NetPusulaDbContext db, TimeProvider clock) :
             request.Results is not { Count: > 0 and <= 100 } || request.Results.Any(r => r is null) ||
             request.Results.Select(r => r.ExamSectionId).Distinct().Count() != request.Results.Count)
             return new(Failure: MockFailure.Validation);
-        var sections = id is null ? await db.ExamSections.AsNoTracking().Where(s => s.ExamId == preparation!.ExamId && s.IsActive)
+        var selectedIds = UserExam.ReadSelectedSections(preparation?.SelectedSectionIdsJson);
+        var sections = id is null ? await db.ExamSections.AsNoTracking().Where(s => s.ExamId == preparation!.ExamId && s.IsActive && (preparation.ExamProfileId == null || selectedIds.Contains(s.Id)))
             .OrderBy(s => s.SortOrder).ToListAsync(ct) : [];
-        if (id is null && (!await db.Exams.AnyAsync(e => e.Id == preparation!.ExamId && e.IsActive && e.IsSelectable && e.HasCompleteSectionConfiguration, ct) || sections.Count == 0))
+        if (id is null && (!await db.Exams.AnyAsync(e => e.Id == preparation!.ExamId && e.IsActive && e.IsSelectable && e.HasCompleteSectionConfiguration && (!e.RequiresProfile || preparation.ExamProfileId != null), ct) || sections.Count == 0))
+            return new(Failure: MockFailure.Conflict);
+        if (id is null && preparation!.ExamProfileId is not null && !selectedIds.ToHashSet().SetEquals(sections.Select(s=>s.Id)))
             return new(Failure: MockFailure.Conflict);
         // Full replacement of counts, never a replacement of the historical section set.
         var expected = id is null ? sections.Select(s => s.Id).ToHashSet() : existing.Select(r => r.ExamSectionId).ToHashSet();

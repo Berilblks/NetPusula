@@ -15,9 +15,10 @@ public sealed class DashboardService(NetPusulaDbContext db, TimeProvider clock) 
         await using var tx = await db.Database.BeginTransactionAsync(db.Database.IsNpgsql() ? IsolationLevel.RepeatableRead : IsolationLevel.Serializable, ct);
         var prep = await (from p in db.UserExams.AsNoTracking() join e in db.Exams.AsNoTracking() on p.ExamId equals e.Id
             where p.UserId == userId && p.IsActive
-            select new { p.Id, p.ExamId, p.TargetNet, p.ExamDate, e.Code, e.Name }).SingleOrDefaultAsync(ct);
+            select new { p.Id, p.ExamId, p.ExamProfileId, p.SelectedSectionIdsJson, p.TargetNet, p.ExamDate, e.Code, e.Name }).SingleOrDefaultAsync(ct);
         if (prep is null) return null;
-        var sections = await db.ExamSections.AsNoTracking().Where(s => s.ExamId == prep.ExamId && s.IsActive)
+        var selectedIds = UserExam.ReadSelectedSections(prep.SelectedSectionIdsJson);
+        var sections = await db.ExamSections.AsNoTracking().Where(s => s.ExamId == prep.ExamId && s.IsActive && (prep.ExamProfileId == null || selectedIds.Contains(s.Id)))
             .OrderBy(s => s.SortOrder).ThenBy(s => s.Code)
             .Select(s => new { s.Id, s.Code, s.Name, s.GroupCode, s.GroupName, s.QuestionCount }).ToListAsync(ct);
         var stats = sections.ToDictionary(s => s.Id, s => new SectionAccumulator(s.Id,s.Code,s.Name,s.GroupCode,s.GroupName,true,s.QuestionCount));
