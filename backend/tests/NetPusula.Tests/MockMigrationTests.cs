@@ -12,7 +12,7 @@ public sealed class MockMigrationTests
         await using var db=new NetPusulaDbContext(new DbContextOptionsBuilder<NetPusulaDbContext>().UseSqlite(connection).Options);
         var migrator=db.GetService<IMigrator>();await migrator.MigrateAsync("20260930173315_EnforceSingleActiveUserExam");
         var user=Guid.NewGuid();var prep=Guid.NewGuid();var mock=Guid.NewGuid();var result=Guid.NewGuid();var exam=Guid.Parse("00000000-0000-0000-0000-000000000003");
-        var section=await db.ExamSections.FirstAsync(s=>s.ExamId==exam);var now=DateTime.UtcNow;
+        var section=await db.ExamSections.Where(s=>s.ExamId==exam).Select(s=>new {s.Id,s.Name,s.Code}).FirstAsync();var now=DateTime.UtcNow;
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO \"Users\" (\"Id\",\"Email\",\"NormalizedEmail\",\"DisplayName\",\"CreatedAtUtc\") VALUES ({user},{"migration@example.test"},{"MIGRATION@EXAMPLE.TEST"},{"Test"},{now})");
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO \"UserExams\" (\"Id\",\"UserId\",\"ExamId\",\"TargetNet\",\"ExamDate\",\"IsActive\",\"CreatedAtUtc\") VALUES ({prep},{user},{exam},{80m},{new DateOnly(2027,1,1)},{true},{now})");
         await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO \"MockExams\" (\"Id\",\"UserExamId\",\"ExamId\",\"Name\",\"TakenAtUtc\",\"CreatedAtUtc\") VALUES ({mock},{prep},{exam},{"Old"},{now},{now})");

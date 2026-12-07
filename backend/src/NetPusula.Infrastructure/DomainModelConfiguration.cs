@@ -48,7 +48,7 @@ internal static class DomainModelConfiguration
         section.ToTable(t =>
         {
             t.HasCheckConstraint("CK_ExamSections_QuestionCount", "\"QuestionCount\" > 0");
-            t.HasCheckConstraint("CK_ExamSections_PenaltyDivisor", "\"PenaltyDivisor\" > 0");
+            t.HasCheckConstraint("CK_ExamSections_PenaltyDivisor", "(\"ScoringMode\" = 0 AND \"PenaltyDivisor\" IS NOT NULL AND \"PenaltyDivisor\" > 0) OR (\"ScoringMode\" = 1 AND \"PenaltyDivisor\" IS NULL)");
             t.HasCheckConstraint("CK_ExamSections_Group", "(\"GroupCode\" IS NULL AND \"GroupName\" IS NULL) OR (\"GroupCode\" IS NOT NULL AND \"GroupName\" IS NOT NULL)");
         });
 
@@ -88,7 +88,7 @@ internal static class DomainModelConfiguration
         {
             t.HasCheckConstraint("CK_MockExamResults_Counts", "\"CorrectCount\" >= 0 AND \"WrongCount\" >= 0 AND \"BlankCount\" >= 0");
             t.HasCheckConstraint("CK_MockExamResults_QuestionCount", "\"QuestionCountSnapshot\" > 0 AND CAST(\"CorrectCount\" AS bigint) + \"WrongCount\" + \"BlankCount\" <= \"QuestionCountSnapshot\"");
-            t.HasCheckConstraint("CK_MockExamResults_PenaltyDivisor", "\"PenaltyDivisorSnapshot\" > 0");
+            t.HasCheckConstraint("CK_MockExamResults_PenaltyDivisor", "(\"ScoringModeSnapshot\" = 0 AND \"PenaltyDivisorSnapshot\" IS NOT NULL AND \"PenaltyDivisorSnapshot\" > 0) OR (\"ScoringModeSnapshot\" = 1 AND \"PenaltyDivisorSnapshot\" IS NULL)");
         });
     }
 }

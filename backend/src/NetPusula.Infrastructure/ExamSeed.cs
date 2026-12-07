@@ -43,6 +43,7 @@ internal static class ExamSeed
                 Name = "Sayısal",
                 QuestionCount = 50,
                 PenaltyDivisor = 4m,
+                ScoringMode = ScoringMode.Penalized,
                 SortOrder = 10,
                 IsActive = true,
                 CreatedAtUtc = Created
@@ -55,6 +56,7 @@ internal static class ExamSeed
                 Name = "Sözel",
                 QuestionCount = 50,
                 PenaltyDivisor = 4m,
+                ScoringMode = ScoringMode.Penalized,
                 SortOrder = 20,
                 IsActive = true,
                 CreatedAtUtc = Created

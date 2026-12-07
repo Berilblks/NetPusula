@@ -160,11 +160,14 @@ namespace NetPusula.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<decimal>("PenaltyDivisor")
+                    b.Property<decimal?>("PenaltyDivisor")
                         .HasPrecision(10, 4)
                         .HasColumnType("numeric(10,4)");
 
                     b.Property<int>("QuestionCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ScoringMode")
                         .HasColumnType("integer");
 
                     b.Property<int>("SortOrder")
@@ -184,7 +187,7 @@ namespace NetPusula.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_ExamSections_Group", "(\"GroupCode\" IS NULL AND \"GroupName\" IS NULL) OR (\"GroupCode\" IS NOT NULL AND \"GroupName\" IS NOT NULL)");
 
-                            t.HasCheckConstraint("CK_ExamSections_PenaltyDivisor", "\"PenaltyDivisor\" > 0");
+                            t.HasCheckConstraint("CK_ExamSections_PenaltyDivisor", "(\"ScoringMode\" = 0 AND \"PenaltyDivisor\" IS NOT NULL AND \"PenaltyDivisor\" > 0) OR (\"ScoringMode\" = 1 AND \"PenaltyDivisor\" IS NULL)");
 
                             t.HasCheckConstraint("CK_ExamSections_QuestionCount", "\"QuestionCount\" > 0");
                         });
@@ -200,6 +203,7 @@ namespace NetPusula.Infrastructure.Migrations
                             Name = "Sayısal",
                             PenaltyDivisor = 4m,
                             QuestionCount = 50,
+                            ScoringMode = 0,
                             SortOrder = 10
                         },
                         new
@@ -212,6 +216,7 @@ namespace NetPusula.Infrastructure.Migrations
                             Name = "Sözel",
                             PenaltyDivisor = 4m,
                             QuestionCount = 50,
+                            ScoringMode = 0,
                             SortOrder = 20
                         });
                 });
@@ -285,11 +290,14 @@ namespace NetPusula.Infrastructure.Migrations
                     b.Property<Guid>("MockExamId")
                         .HasColumnType("uuid");
 
-                    b.Property<decimal>("PenaltyDivisorSnapshot")
+                    b.Property<decimal?>("PenaltyDivisorSnapshot")
                         .HasPrecision(10, 4)
                         .HasColumnType("numeric(10,4)");
 
                     b.Property<int>("QuestionCountSnapshot")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ScoringModeSnapshot")
                         .HasColumnType("integer");
 
                     b.Property<string>("SectionCodeSnapshot")
@@ -324,7 +332,7 @@ namespace NetPusula.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("CK_MockExamResults_Counts", "\"CorrectCount\" >= 0 AND \"WrongCount\" >= 0 AND \"BlankCount\" >= 0");
 
-                            t.HasCheckConstraint("CK_MockExamResults_PenaltyDivisor", "\"PenaltyDivisorSnapshot\" > 0");
+                            t.HasCheckConstraint("CK_MockExamResults_PenaltyDivisor", "(\"ScoringModeSnapshot\" = 0 AND \"PenaltyDivisorSnapshot\" IS NOT NULL AND \"PenaltyDivisorSnapshot\" > 0) OR (\"ScoringModeSnapshot\" = 1 AND \"PenaltyDivisorSnapshot\" IS NULL)");
 
                             t.HasCheckConstraint("CK_MockExamResults_QuestionCount", "\"QuestionCountSnapshot\" > 0 AND CAST(\"CorrectCount\" AS bigint) + \"WrongCount\" + \"BlankCount\" <= \"QuestionCountSnapshot\"");
                         });

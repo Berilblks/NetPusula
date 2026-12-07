@@ -37,7 +37,7 @@ public static class ExamEndpoints
             var sections = await db.ExamSections.AsNoTracking().Where(x => x.ExamId == id && x.IsActive)
                 .OrderBy(x => x.SortOrder).ThenBy(x => x.Code)
                 .Select(x => new ExamSectionDto(x.Id, x.ExamId, x.Code, x.Name, x.GroupCode,
-                    x.GroupName, x.QuestionCount, x.PenaltyDivisor, x.SortOrder))
+                    x.GroupName, x.QuestionCount, x.PenaltyDivisor, x.SortOrder, x.ScoringMode.ToString()))
                 .ToListAsync(cancellationToken);
             return Results.Ok(sections);
         });

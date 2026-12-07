@@ -32,7 +32,7 @@ public sealed class DashboardService(NetPusulaDbContext db, TimeProvider clock) 
             select new { m.Id, m.Name, m.TakenAtUtc, SectionId = (Guid?)r.ExamSectionId,
                 Correct = (int?)r.CorrectCount, Wrong = (int?)r.WrongCount, Blank = (int?)r.BlankCount,
                 Questions = (int?)r.QuestionCountSnapshot, Divisor = (decimal?)r.PenaltyDivisorSnapshot,
-                r.SectionCodeSnapshot, r.SectionNameSnapshot, r.GroupCodeSnapshot, r.GroupNameSnapshot };
+                Mode = (ScoringMode?)r.ScoringModeSnapshot, r.SectionCodeSnapshot, r.SectionNameSnapshot, r.GroupCodeSnapshot, r.GroupNameSnapshot };
         var totals = new DecimalAggregate();
         var recent = new Queue<DashboardPoint>();
         Guid? current = null; string name = ""; DateOnly date = default; decimal total = 0;
@@ -50,7 +50,7 @@ public sealed class DashboardService(NetPusulaDbContext db, TimeProvider clock) 
                 Finish(); current = row.Id; name = row.Name; date = DateOnly.FromDateTime(row.TakenAtUtc); total = 0;
             }
             if (row.SectionId is not Guid sectionId) continue;
-            var net = NetCalculator.Calculate(row.Correct!.Value,row.Wrong!.Value,row.Blank!.Value,row.Questions!.Value,row.Divisor!.Value);
+            var net = NetCalculator.Calculate(row.Correct!.Value,row.Wrong!.Value,row.Blank!.Value,row.Questions!.Value,row.Divisor,row.Mode!.Value);
             total += net;
             if (!stats.TryGetValue(sectionId,out var section))
             {

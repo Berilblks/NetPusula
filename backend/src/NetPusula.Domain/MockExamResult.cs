@@ -19,6 +19,7 @@ public sealed class MockExamResult : Entity
         SortOrderSnapshot = section.SortOrder;
         QuestionCountSnapshot = section.QuestionCount;
         PenaltyDivisorSnapshot = section.PenaltyDivisor;
+        ScoringModeSnapshot = section.ScoringMode;
         SetAnswers(correct, wrong, blank);
     }
 
@@ -34,12 +35,13 @@ public sealed class MockExamResult : Entity
     public string? GroupNameSnapshot { get; private set; }
     public int SortOrderSnapshot { get; private set; }
     public int QuestionCountSnapshot { get; private set; }
-    public decimal PenaltyDivisorSnapshot { get; private set; }
-    public decimal Net => NetCalculator.Calculate(CorrectCount, WrongCount, BlankCount, QuestionCountSnapshot, PenaltyDivisorSnapshot);
+    public ScoringMode ScoringModeSnapshot { get; private set; }
+    public decimal? PenaltyDivisorSnapshot { get; private set; }
+    public decimal Net => NetCalculator.Calculate(CorrectCount, WrongCount, BlankCount, QuestionCountSnapshot, PenaltyDivisorSnapshot, ScoringModeSnapshot);
 
     public void SetAnswers(int correct, int wrong, int blank)
     {
-        _ = NetCalculator.Calculate(correct, wrong, blank, QuestionCountSnapshot, PenaltyDivisorSnapshot);
+        _ = NetCalculator.Calculate(correct, wrong, blank, QuestionCountSnapshot, PenaltyDivisorSnapshot, ScoringModeSnapshot);
         CorrectCount = correct;
         WrongCount = wrong;
         BlankCount = blank;

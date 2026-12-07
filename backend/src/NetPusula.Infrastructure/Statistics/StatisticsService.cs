@@ -32,7 +32,7 @@ public sealed class StatisticsService(NetPusulaDbContext db) : IStatisticsServic
             select new { m.Id,m.Name,m.TakenAtUtc, SectionId=(Guid?)r.ExamSectionId,
                 Correct=(int?)r.CorrectCount,Wrong=(int?)r.WrongCount,Blank=(int?)r.BlankCount,
                 Questions=(int?)r.QuestionCountSnapshot,Divisor=(decimal?)r.PenaltyDivisorSnapshot,
-                r.SectionCodeSnapshot,r.SectionNameSnapshot,r.GroupCodeSnapshot,r.GroupNameSnapshot };
+                Mode = (ScoringMode?)r.ScoringModeSnapshot, r.SectionCodeSnapshot,r.SectionNameSnapshot,r.GroupCodeSnapshot,r.GroupNameSnapshot };
         var totals = new DecimalAggregate();
         var series = new List<DashboardPoint>();
         DashboardPoint? best = null;
@@ -50,7 +50,7 @@ public sealed class StatisticsService(NetPusulaDbContext db) : IStatisticsServic
         {
             if (id != r.Id) { Finish(); id=r.Id;name=r.Name;date=DateOnly.FromDateTime(r.TakenAtUtc);total=0; }
             if (r.SectionId is not Guid sectionId) continue;
-            var net = NetCalculator.Calculate(r.Correct!.Value,r.Wrong!.Value,r.Blank!.Value,r.Questions!.Value,r.Divisor!.Value);
+            var net = NetCalculator.Calculate(r.Correct!.Value,r.Wrong!.Value,r.Blank!.Value,r.Questions!.Value,r.Divisor,r.Mode!.Value);
             total += net;
             if (!sections.TryGetValue(sectionId,out var section))
             {
