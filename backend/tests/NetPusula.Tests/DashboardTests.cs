@@ -95,7 +95,7 @@ public sealed class DashboardTests
         await using var f=new AuthApiFactory();using var c=f.CreateClient();var user=await Setup(c);await Add(f,user,20,30);
         Guid id;
         await using(var db=f.CreateDatabase()) {
-            var section=await db.ExamSections.FirstAsync();id=section.Id;db.Entry(section).Property(s=>s.Name).CurrentValue="Renamed";section.ConfigureScoring(10,2);
+            var section=await db.ExamSections.FirstAsync(s => s.ExamId == Ales);id=section.Id;db.Entry(section).Property(s=>s.Name).CurrentValue="Renamed";section.ConfigureScoring(10,2);
             var exam=await db.Exams.SingleAsync(e=>e.Id==Ales);db.Add(new ExamSection(exam,"NEW","New section",10,4,groupCode:"GROUP",groupName:"Group"));await db.SaveChangesAsync();
         }
         var d=await Get(c);var existing=d.Sections.Single(s=>s.ExamSectionId==id);Assert.Equal("Renamed",existing.SectionName);Assert.Equal(25,existing.AverageNet);Assert.Equal(30,existing.LatestNet);Assert.Equal(10,existing.QuestionCount);
@@ -104,7 +104,7 @@ public sealed class DashboardTests
     [Fact] public async Task Inactive_section_uses_latest_snapshot_display()
     {
         await using var f=new AuthApiFactory();using var c=f.CreateClient();var user=await Setup(c);await Add(f,user,20);Guid id;string name;
-        await using(var db=f.CreateDatabase()){var s=await db.ExamSections.FirstAsync();id=s.Id;name=s.Name;s.Deactivate();db.Entry(s).Property(x=>x.Name).CurrentValue="Changed";await db.SaveChangesAsync();}
+        await using(var db=f.CreateDatabase()){var s=await db.ExamSections.FirstAsync(s => s.ExamId == Ales);id=s.Id;name=s.Name;s.Deactivate();db.Entry(s).Property(x=>x.Name).CurrentValue="Changed";await db.SaveChangesAsync();}
         var stat=(await Get(c)).Sections.Single(s=>s.ExamSectionId==id);Assert.False(stat.IsActive);Assert.Equal(name,stat.SectionName);Assert.Equal(20,stat.LatestNet);
     }
     [Theory][InlineData(4)][InlineData(3)][InlineData(8)]
@@ -112,7 +112,7 @@ public sealed class DashboardTests
     {
         await using var f=new AuthApiFactory();using var c=f.CreateClient();var user=await Setup(c);
         await using(var db=f.CreateDatabase()) {
-            var p=await db.UserExams.SingleAsync(x=>x.UserId==user);var s=await db.ExamSections.FirstAsync();s.ConfigureScoring(50,divisor);var m=new MockExam(p,"Decimal",DateTime.UtcNow.Date);db.AddRange(m,new MockExamResult(m,s,0,1,49));await db.SaveChangesAsync();
+            var p=await db.UserExams.SingleAsync(x=>x.UserId==user);var s=await db.ExamSections.FirstAsync(s => s.ExamId == Ales);s.ConfigureScoring(50,divisor);var m=new MockExam(p,"Decimal",DateTime.UtcNow.Date);db.AddRange(m,new MockExamResult(m,s,0,1,49));await db.SaveChangesAsync();
         }
         var d=await Get(c);Assert.Equal(-1m/divisor,d.Summary.AverageNet);Assert.Equal(d.Summary.AverageNet,d.Summary.BestNet);Assert.Equal(80+1m/divisor,d.Summary.TargetDifference);
         Assert.Single(d.Sections,s=>s.AttemptCount==1);Assert.Single(d.Sections,s=>s.AttemptCount==0);

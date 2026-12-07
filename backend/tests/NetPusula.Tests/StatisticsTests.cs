@@ -104,7 +104,7 @@ public sealed class StatisticsTests
     {
         await using var f=new AuthApiFactory();using var c=f.CreateClient();var user=await Setup(c);
         await using(var db=f.CreateDatabase()) {
-            var p=await db.UserExams.SingleAsync(x=>x.UserId==user);var s=await db.ExamSections.FirstAsync();s.ConfigureScoring(50,divisor);
+            var p=await db.UserExams.SingleAsync(x=>x.UserId==user);var s=await db.ExamSections.FirstAsync(s => s.ExamId == Ales);s.ConfigureScoring(50,divisor);
             for(var i=0;i<2;i++){var m=new MockExam(p,"Decimal",DateTime.UtcNow.Date.AddDays(-1+i));db.AddRange(m,new MockExamResult(m,s,0,1+i,49-i));}await db.SaveChangesAsync();s.ConfigureScoring(20,2);await db.SaveChangesAsync();
         }
         var d=await Get(c);var expected=(-1m/divisor-2m/divisor)/2;
@@ -116,7 +116,7 @@ public sealed class StatisticsTests
     {
         await using var f=new AuthApiFactory();using var c=f.CreateClient();var user=await Setup(c);var ids=await Add(f,user,10,20,30,40,45,50);Guid sid;
         await using(var db=f.CreateDatabase()) {
-            var s=await db.ExamSections.FirstAsync();sid=s.Id;db.Entry(s).Property(x=>x.Name).CurrentValue="Renamed";
+            var s=await db.ExamSections.FirstAsync(s => s.ExamId == Ales);sid=s.Id;db.Entry(s).Property(x=>x.Name).CurrentValue="Renamed";
             db.Remove(await db.MockExamResults.SingleAsync(r=>r.MockExamId==ids[ids.Count-1] && r.ExamSectionId==sid));
             var exam=await db.Exams.SingleAsync(e=>e.Id==Ales);db.Add(new ExamSection(exam,"NEW","New",10,4,groupCode:"GROUP",groupName:"Group"));await db.SaveChangesAsync();
         }
@@ -126,7 +126,7 @@ public sealed class StatisticsTests
     [Fact] public async Task Inactive_section_keeps_snapshot_identity_and_display()
     {
         await using var f=new AuthApiFactory();using var c=f.CreateClient();var user=await Setup(c);await Add(f,user,20);Guid id;string name;
-        await using(var db=f.CreateDatabase()){var s=await db.ExamSections.FirstAsync();id=s.Id;name=s.Name;s.Deactivate();db.Entry(s).Property(x=>x.Name).CurrentValue="Changed";await db.SaveChangesAsync();}
+        await using(var db=f.CreateDatabase()){var s=await db.ExamSections.FirstAsync(s => s.ExamId == Ales);id=s.Id;name=s.Name;s.Deactivate();db.Entry(s).Property(x=>x.Name).CurrentValue="Changed";await db.SaveChangesAsync();}
         var s2=(await Get(c)).Sections.Single(s=>s.ExamSectionId==id);Assert.False(s2.IsActive);Assert.Equal(name,s2.SectionName);Assert.Equal(20,s2.LatestNet);
     }
     [Fact] public async Task Activity_averages_intervals_including_same_day()

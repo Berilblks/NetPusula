@@ -12,13 +12,14 @@ public static class ExamEndpoints
         var group = app.MapGroup("/api/exams").WithTags("Exams");
         group.MapGet("/", async (NetPusulaDbContext db, CancellationToken cancellationToken) =>
         {
-            var exams = await db.Exams.AsNoTracking().Where(x => x.IsActive)
+            var exams = await db.Exams.AsNoTracking().Where(x => x.IsActive && x.IsSelectable && x.HasCompleteSectionConfiguration)
                 .OrderBy(x => x.SortOrder).ThenBy(x => x.Code)
                 .ToListAsync(cancellationToken);
             var result = new List<ExamDto>();
             foreach (var exam in exams)
                 result.Add(new(exam.Id, exam.Code, exam.Name, exam.Description, exam.SortOrder,
-                    await ExamTargetLimit.GetAsync(db, exam, cancellationToken)));
+                    await ExamTargetLimit.GetAsync(db, exam, cancellationToken), exam.CategoryCode, exam.CatalogVersion,
+                    exam.SourceReference, exam.IsSelectable && exam.HasCompleteSectionConfiguration, exam.UnavailableReason));
             return result;
         });
 
@@ -27,7 +28,8 @@ public static class ExamEndpoints
             var exam = await db.Exams.AsNoTracking().Where(x => x.Id == id && x.IsActive)
                 .SingleOrDefaultAsync(cancellationToken);
             return exam is null ? Results.NotFound() : Results.Ok(new ExamDto(exam.Id, exam.Code, exam.Name,
-                exam.Description, exam.SortOrder, await ExamTargetLimit.GetAsync(db, exam, cancellationToken)));
+                exam.Description, exam.SortOrder, await ExamTargetLimit.GetAsync(db, exam, cancellationToken), exam.CategoryCode, exam.CatalogVersion,
+                    exam.SourceReference, exam.IsSelectable && exam.HasCompleteSectionConfiguration, exam.UnavailableReason));
         });
 
         group.MapGet("/{id:guid}/sections", async (Guid id, NetPusulaDbContext db, CancellationToken cancellationToken) =>

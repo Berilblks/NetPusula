@@ -32,6 +32,9 @@ internal static class DomainModelConfiguration
         exam.Property(x => x.Code).HasMaxLength(64).IsRequired();
         exam.Property(x => x.Name).HasMaxLength(200).IsRequired();
         exam.Property(x => x.Description).HasMaxLength(2000);
+        exam.Property(x => x.CategoryCode).HasMaxLength(64).IsRequired();
+        exam.Property(x => x.SourceReference).HasMaxLength(2000);
+        exam.Property(x => x.UnavailableReason).HasMaxLength(64);
         exam.HasIndex(x => x.Code).IsUnique();
         exam.HasIndex(x => new { x.IsActive, x.SortOrder });
 

@@ -6,6 +6,7 @@ public sealed class Exam : Entity
     public Exam(string code, string name, int sortOrder = 0, string? description = null)
     {
         Code = Guard.Code(code);
+        CategoryCode = Code;
         Name = Guard.Text(name, 200);
         Description = description is null ? null : Guard.Text(description, 2000);
         SortOrder = sortOrder;
@@ -17,6 +18,11 @@ public sealed class Exam : Entity
     public bool IsActive { get; private set; } = true;
     // Catalogue maintainers must explicitly verify completeness; section presence alone is insufficient.
     public bool HasCompleteSectionConfiguration { get; private set; }
+    public string CategoryCode { get; private set; } = null!;
+    public int CatalogVersion { get; private set; }
+    public string? SourceReference { get; private set; }
+    public bool IsSelectable { get; private set; }
+    public string? UnavailableReason { get; private set; }
     public int SortOrder { get; private set; }
     public void Deactivate() => IsActive = false;
 }

@@ -89,9 +89,10 @@ public sealed class PreparationTests
     public async Task Unknown_maximum_does_not_invent_a_limit()
     {
         await using var factory = new AuthApiFactory(); using var client = factory.CreateClient(); await SignIn(client);
-        var row = await Create(client, Yks, 501.125m); Assert.Null(row.Exam.MaximumTargetNet);
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/user-exams", new CreatePreparationRequest(Yks, 501.125m, Future))).StatusCode);
+        Assert.Null((await client.GetFromJsonAsync<ExamDto>($"/api/exams/{Yks}"))!.MaximumTargetNet);
         var exams = await client.GetFromJsonAsync<List<ExamDto>>("/api/exams");
-        Assert.Null(exams!.Single(x => x.Id == Yks).MaximumTargetNet); Assert.Equal(100m, exams!.Single(x => x.Id == Ales).MaximumTargetNet);
+        Assert.DoesNotContain(exams!, x => x.Id == Yks); Assert.Equal(100m, exams!.Single(x => x.Id == Ales).MaximumTargetNet);
     }
     [Fact]
     public async Task Incomplete_sections_never_claim_an_official_maximum()
@@ -101,7 +102,7 @@ public sealed class PreparationTests
         var exam = await db.Exams.SingleAsync(x => x.Id == Yks); db.ExamSections.Add(new ExamSection(exam, "FIXTURE", "Test only", 3, 4));
         (await db.ExamSections.FirstAsync(x => x.ExamId == Ales)).Deactivate(); await db.SaveChangesAsync();
         var exams = await client.GetFromJsonAsync<List<ExamDto>>("/api/exams");
-        Assert.Null(exams!.Single(x => x.Id == Yks).MaximumTargetNet); Assert.Null(exams!.Single(x => x.Id == Ales).MaximumTargetNet);
+        Assert.DoesNotContain(exams!, x => x.Id == Yks); Assert.Null(exams!.Single(x => x.Id == Ales).MaximumTargetNet);
     }
     [Fact]
     public async Task Past_dates_and_missing_date_are_rejected()
@@ -132,7 +133,7 @@ public sealed class PreparationTests
     {
         await using var factory = new AuthApiFactory(); using var client = factory.CreateClient(); await SignIn(client);
         var first = await Create(client); Assert.Equal(first.Id, (await Create(client)).Id);
-        var next = await Create(client, Yks, 90);
+        var next = await Create(client, Guid.Parse("00000000-0000-0000-0000-000000000004"), 90);
         await using var db = factory.CreateDatabase(); Assert.Equal(2, await db.UserExams.CountAsync());
         Assert.Equal(next.Id, (await db.UserExams.SingleAsync(x => x.IsActive)).Id);
         Assert.False((await db.UserExams.SingleAsync(x => x.Id == first.Id)).IsActive);

@@ -63,7 +63,7 @@ public sealed class MockExamService(NetPusulaDbContext db, TimeProvider clock) :
             return new(Failure: MockFailure.Validation);
         var sections = id is null ? await db.ExamSections.AsNoTracking().Where(s => s.ExamId == preparation!.ExamId && s.IsActive)
             .OrderBy(s => s.SortOrder).ToListAsync(ct) : [];
-        if (id is null && (!await db.Exams.AnyAsync(e => e.Id == preparation!.ExamId && e.IsActive, ct) || sections.Count == 0))
+        if (id is null && (!await db.Exams.AnyAsync(e => e.Id == preparation!.ExamId && e.IsActive && e.IsSelectable && e.HasCompleteSectionConfiguration, ct) || sections.Count == 0))
             return new(Failure: MockFailure.Conflict);
         // Full replacement of counts, never a replacement of the historical section set.
         var expected = id is null ? sections.Select(s => s.Id).ToHashSet() : existing.Select(r => r.ExamSectionId).ToHashSet();

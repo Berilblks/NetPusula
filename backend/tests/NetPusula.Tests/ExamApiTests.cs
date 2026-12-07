@@ -44,7 +44,7 @@ public sealed class ExamApiTests
         using var client = factory.CreateClient();
         var exams = await client.GetFromJsonAsync<List<ExamDto>>("/api/exams");
         Assert.NotNull(exams);
-        Assert.Equal(6, exams.Count);
+        Assert.Equal(5, exams.Count);
         Assert.DoesNotContain(exams, x => x.Id == hiddenId);
         Assert.Equal(exams.OrderBy(x => x.SortOrder).ThenBy(x => x.Code).ToList(), exams);
         var exam = await client.GetFromJsonAsync<ExamDto>($"/api/exams/{alesId}");
@@ -62,7 +62,8 @@ public sealed class ExamApiTests
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/exams/{id}")).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/exams/{id}/sections")).StatusCode);
         }
-        var yks = exams.Single(x => x.Code == "YKS");
+        var yks = (await client.GetFromJsonAsync<ExamDto>("/api/exams/00000000-0000-0000-0000-000000000001"))!;
+        Assert.False(yks.IsSelectable);
         Assert.Empty((await client.GetFromJsonAsync<List<ExamSectionDto>>($"/api/exams/{yks.Id}/sections"))!);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/exams/not-a-guid")).StatusCode);
         Assert.Equal(HttpStatusCode.MethodNotAllowed, (await client.PostAsJsonAsync("/api/exams", new { })).StatusCode);

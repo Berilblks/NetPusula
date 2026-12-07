@@ -35,6 +35,7 @@ public sealed class PreparationService(NetPusulaDbContext db, TimeProvider clock
             if (user is null) return new(Failure: PreparationFailure.NotFound);
             var exam = await db.Exams.SingleOrDefaultAsync(x => x.Id == request.ExamId && x.IsActive, ct);
             if (exam is null) return new(Failure: PreparationFailure.NotFound);
+            if (!exam.IsSelectable || !exam.HasCompleteSectionConfiguration) return new(Failure: PreparationFailure.Conflict);
             var errors = PreparationRules.Validate(request.TargetNet, request.ExamDate,
                 await ExamTargetLimit.GetAsync(db, exam, ct), PreparationRules.Today(clock.GetUtcNow()));
             if (errors.Count > 0) return new(Failure: PreparationFailure.Validation, Errors: errors);

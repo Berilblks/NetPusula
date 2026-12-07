@@ -27,6 +27,14 @@ namespace NetPusula.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("CatalogVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CategoryCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -45,6 +53,9 @@ namespace NetPusula.Infrastructure.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsSelectable")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -52,6 +63,14 @@ namespace NetPusula.Infrastructure.Migrations
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
+
+                    b.Property<string>("SourceReference")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("UnavailableReason")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -69,62 +88,132 @@ namespace NetPusula.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CatalogVersion = 1,
+                            CategoryCode = "YKS",
                             Code = "YKS",
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = false,
                             IsActive = true,
+                            IsSelectable = false,
                             Name = "Yükseköğretim Kurumları Sınavı",
-                            SortOrder = 10
+                            SortOrder = 10,
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf",
+                            UnavailableReason = "SubtypeSelectionRequired"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000002"),
+                            CatalogVersion = 1,
+                            CategoryCode = "KPSS",
                             Code = "KPSS",
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = false,
                             IsActive = true,
+                            IsSelectable = false,
                             Name = "Kamu Personel Seçme Sınavı",
-                            SortOrder = 20
+                            SortOrder = 20,
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf",
+                            UnavailableReason = "SubtypeSelectionRequired"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000003"),
+                            CatalogVersion = 1,
+                            CategoryCode = "ALES",
                             Code = "ALES",
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = true,
                             IsActive = true,
+                            IsSelectable = true,
                             Name = "Akademik Personel ve Lisansüstü Eğitimi Giriş Sınavı",
-                            SortOrder = 30
+                            SortOrder = 30,
+                            SourceReference = "https://dokuman.osym.gov.tr/web/2026/10/basvuru-kilavuzu-pijez5-06105839.pdf"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000004"),
+                            CatalogVersion = 1,
+                            CategoryCode = "DGS",
                             Code = "DGS",
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
-                            HasCompleteSectionConfiguration = false,
+                            HasCompleteSectionConfiguration = true,
                             IsActive = true,
+                            IsSelectable = true,
                             Name = "Dikey Geçiş Sınavı",
-                            SortOrder = 40
+                            SortOrder = 40,
+                            SourceReference = "https://dokuman.osym.gov.tr/web/2026/7/genel-bilgiler-temel-lke-ve-kurallar-q1jd4s-30102212.pdf"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000005"),
+                            CatalogVersion = 1,
+                            CategoryCode = "MSU",
                             Code = "MSU",
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = false,
                             IsActive = true,
+                            IsSelectable = false,
                             Name = "Millî Savunma Üniversitesi Askerî Öğrenci Aday Belirleme Sınavı",
-                            SortOrder = 50
+                            SortOrder = 50,
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf",
+                            UnavailableReason = "AlternativeSelectionRequired"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000006"),
+                            CatalogVersion = 1,
+                            CategoryCode = "YDS",
                             Code = "YDS",
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = false,
                             IsActive = true,
+                            IsSelectable = false,
                             Name = "Yabancı Dil Bilgisi Seviye Tespit Sınavı",
-                            SortOrder = 60
+                            SortOrder = 60,
+                            SourceReference = "https://dokuman.osym.gov.tr/web/2026/9/basvuru-kilavuzu-8g5h1l-29160339.pdf",
+                            UnavailableReason = "LanguageSelectionRequired"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000007"),
+                            CatalogVersion = 1,
+                            CategoryCode = "KPSS",
+                            Code = "KPSS_LISANS",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            HasCompleteSectionConfiguration = true,
+                            IsActive = true,
+                            IsSelectable = true,
+                            Name = "KPSS Lisans GY-GK",
+                            SortOrder = 70,
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/KPSS/LISANS/kilavuz_Ld01072026.pdf"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000008"),
+                            CatalogVersion = 1,
+                            CategoryCode = "KPSS",
+                            Code = "KPSS_ONLISANS",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            HasCompleteSectionConfiguration = true,
+                            IsActive = true,
+                            IsSelectable = true,
+                            Name = "KPSS Ön Lisans GY-GK",
+                            SortOrder = 80,
+                            SourceReference = "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-fqs59p-13083438.pdf"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000009"),
+                            CatalogVersion = 1,
+                            CategoryCode = "KPSS",
+                            Code = "KPSS_ORTAOGRETIM",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            HasCompleteSectionConfiguration = true,
+                            IsActive = true,
+                            IsSelectable = true,
+                            Name = "KPSS Ortaöğretim GY-GK",
+                            SortOrder = 90,
+                            SourceReference = "https://dokuman.osym.gov.tr/web/2026/8/basvuru-kilavuzu-ci4pae-27090228.pdf"
                         });
                 });
 
@@ -218,6 +307,239 @@ namespace NetPusula.Infrastructure.Migrations
                             QuestionCount = 50,
                             ScoringMode = 0,
                             SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000701"),
+                            Code = "GY",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000007"),
+                            IsActive = true,
+                            Name = "Genel Yetenek",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 60,
+                            ScoringMode = 0,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000702"),
+                            Code = "GK",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000007"),
+                            IsActive = true,
+                            Name = "Genel Kültür",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 60,
+                            ScoringMode = 0,
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000801"),
+                            Code = "GY",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000008"),
+                            IsActive = true,
+                            Name = "Genel Yetenek",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 60,
+                            ScoringMode = 0,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000802"),
+                            Code = "GK",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000008"),
+                            IsActive = true,
+                            Name = "Genel Kültür",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 60,
+                            ScoringMode = 0,
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000901"),
+                            Code = "GY",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000009"),
+                            IsActive = true,
+                            Name = "Genel Yetenek",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 60,
+                            ScoringMode = 0,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000902"),
+                            Code = "GK",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000009"),
+                            IsActive = true,
+                            Name = "Genel Kültür",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 60,
+                            ScoringMode = 0,
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000401"),
+                            Code = "SAYISAL",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000004"),
+                            IsActive = true,
+                            Name = "Sayısal",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 50,
+                            ScoringMode = 0,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000402"),
+                            Code = "SOZEL",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000004"),
+                            IsActive = true,
+                            Name = "Sözel",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 50,
+                            ScoringMode = 0,
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000501"),
+                            Code = "TURKCE",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Türkçe",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 40,
+                            ScoringMode = 0,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000502"),
+                            Code = "TARIH",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Tarih",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000503"),
+                            Code = "COGRAFYA",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Coğrafya",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 30
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000504"),
+                            Code = "FELSEFE",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Felsefe",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 40
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000505"),
+                            Code = "DIN_VEYA_FELSEFE",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Din Kültürü / alternatif Felsefe",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 5,
+                            ScoringMode = 0,
+                            SortOrder = 50
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000506"),
+                            Code = "MATEMATIK",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Temel Matematik",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 40,
+                            ScoringMode = 0,
+                            SortOrder = 60
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000507"),
+                            Code = "FIZIK",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Fizik",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 7,
+                            ScoringMode = 0,
+                            SortOrder = 70
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000508"),
+                            Code = "KIMYA",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Kimya",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 7,
+                            ScoringMode = 0,
+                            SortOrder = 80
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000509"),
+                            Code = "BIYOLOJI",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000005"),
+                            IsActive = true,
+                            Name = "Biyoloji",
+                            PenaltyDivisor = 4m,
+                            QuestionCount = 6,
+                            ScoringMode = 0,
+                            SortOrder = 90
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000601"),
+                            Code = "YABANCI_DIL",
+                            CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ExamId = new Guid("00000000-0000-0000-0000-000000000006"),
+                            IsActive = true,
+                            Name = "Yabancı Dil Testi",
+                            QuestionCount = 80,
+                            ScoringMode = 1,
+                            SortOrder = 10
                         });
                 });
 
