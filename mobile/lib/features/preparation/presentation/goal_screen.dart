@@ -1,3 +1,4 @@
+import '../../mock_exams/application/mock_exam_controller.dart';
 import '../../auth/presentation/premium_auth_page.dart';
 import '../../../core/widgets/app_components.dart';
 import '../../../core/theme/design_tokens.dart';
@@ -15,8 +16,9 @@ import '../data/preparation_repository.dart';
 import 'preparation_text.dart';
 
 class GoalScreen extends ConsumerStatefulWidget {
-  const GoalScreen({super.key, this.edit = false});
+  const GoalScreen({super.key, this.edit = false, this.preparation});
   final bool edit;
+  final Preparation? preparation;
   @override
   ConsumerState<GoalScreen> createState() => _GoalScreenState();
 }
@@ -24,6 +26,9 @@ class GoalScreen extends ConsumerStatefulWidget {
 class _GoalScreenState extends ConsumerState<GoalScreen> {
   int step = 0;
   PreparationExam? selected;
+  ExamProfile? profile;
+  final alternatives = <String, String>{};
+  NetTarget? get maximum => profile?.maximum ?? selected?.maximum;
   CalendarDate? date;
   String? editingId;
   String? localError;
@@ -33,7 +38,8 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
   void initState() {
     super.initState();
     if (widget.edit) {
-      final active = ref.read(preparationControllerProvider).active;
+      final active =
+          widget.preparation ?? ref.read(preparationControllerProvider).active;
       selected = active?.exam;
       date = active?.date;
       editingId = active?.id;
@@ -52,7 +58,7 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
     final l = AppLocalizations.of(context)!;
     final net = NetTarget.parse(value ?? '');
     if (net == null) return l.prepTargetInvalid;
-    final max = selected?.maximum;
+    final max = maximum;
     return max != null && net.units > max.units
         ? l.prepMaximum(max.turkish)
         : null;
@@ -94,11 +100,13 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
         .read(preparationControllerProvider.notifier)
         .save(
           id: widget.edit ? editingId : null,
+          profileId: profile?.id,
+          alternativeSectionIds: alternatives.values.toList(),
           exam: selected!,
           target: NetTarget.parse(target.text)!,
           date: date!,
         );
-    if (success && mounted && widget.edit) context.go('/home');
+    if (success && mounted) context.go('/home');
   }
 
   void next() {
@@ -132,7 +140,9 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
     ];
     final canContinue =
         step == 1
-            ? selected != null
+            ? selected != null &&
+                (!selected!.requiresProfile ||
+                    (profile != null && profile!.validChoices(alternatives)))
             : step == 3
             ? date != null && date!.compareTo(today) >= 0
             : true;
@@ -164,11 +174,15 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
               const SizedBox(height: AppSpace.xl),
               dateField(l, state.saving),
             ] else ...[
-              if (step == 1) examList(l),
+              if (step == 1) ...[
+                examList(l),
+                if (selected?.requiresProfile == true) profilePicker(),
+              ],
               if (step == 2) targetField(l, state.saving),
               if (step == 3) dateField(l, state.saving),
               if (step == 4) ...[
                 reviewRow(l.examLabel, '${selected!.code} · ${selected!.name}'),
+                if (profile != null) reviewRow('Alan / dil', profile!.name),
                 reviewRow(
                   l.targetLabel,
                   l.netValue(NetTarget.parse(target.text)!.turkish),
@@ -203,6 +217,12 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
                 child: Text(l.backAction),
               ),
             const SizedBox(height: AppSpace.md),
+            if (step == 0 || widget.edit)
+              TextButton(
+                onPressed:
+                    state.saving ? null : () => context.go('/preparations'),
+                child: const Text('Hazırlıklarım'),
+              ),
             TextButton(
               onPressed:
                   state.saving
@@ -261,10 +281,10 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
             if (!widget.edit) next();
           },
         ),
-        if (selected?.maximum != null)
+        if (maximum != null)
           Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Text(l.prepMaximum(selected!.maximum!.turkish)),
+            child: Text(l.prepMaximum(maximum!.turkish)),
           ),
       ],
     ),
@@ -297,6 +317,97 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
       ],
     ),
   );
+  Widget profilePicker() {
+    final profiles = ref.watch(examProfilesProvider(selected!.id));
+    final sections = ref.watch(profileSectionsProvider(selected!.id));
+    return profiles.when(
+      loading: () => const AppLoading(),
+      error:
+          (e, _) => Column(
+            children: [
+              const Text('Profil bilgileri yüklenemedi.'),
+              TextButton(
+                onPressed:
+                    () => ref.invalidate(examProfilesProvider(selected!.id)),
+                child: const Text('Tekrar dene'),
+              ),
+            ],
+          ),
+      data:
+          (items) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Alan / dil profili'),
+              RadioGroup<String>(
+                groupValue: profile?.id,
+                onChanged:
+                    (id) => setState(() {
+                      profile = items.firstWhere((p) => p.id == id);
+                      alternatives.clear();
+                    }),
+                child: Column(
+                  children:
+                      items
+                          .map(
+                            (p) => RadioListTile<String>(
+                              key: Key('profile.${p.id}'),
+                              value: p.id,
+                              title: Text(p.name),
+                              subtitle: Text(
+                                'En fazla ${p.maximum.turkish} net',
+                              ),
+                            ),
+                          )
+                          .toList(),
+                ),
+              ),
+              if (profile != null)
+                ...profile!.alternativeGroups.map(
+                  (group) => sections.when(
+                    loading: () => const AppLoading(),
+                    error:
+                        (e, _) => TextButton(
+                          onPressed:
+                              () => ref.invalidate(
+                                profileSectionsProvider(selected!.id),
+                              ),
+                          child: const Text('Bölümleri yeniden yükle'),
+                        ),
+                    data:
+                        (all) => RadioGroup<String>(
+                          groupValue: alternatives[group],
+                          onChanged:
+                              (id) => setState(() => alternatives[group] = id!),
+                          child: Column(
+                            children: [
+                              const Text(
+                                'Cevaplayacağın seçenek (yalnız birini seç)',
+                              ),
+                              ...profile!.members
+                                  .where((m) => m.alternativeGroup == group)
+                                  .map(
+                                    (m) => RadioListTile<String>(
+                                      key: Key('alternative.${m.sectionId}'),
+                                      value: m.sectionId,
+                                      title: Text(
+                                        all
+                                            .firstWhere(
+                                              (s) => s.id == m.sectionId,
+                                            )
+                                            .name,
+                                      ),
+                                    ),
+                                  ),
+                            ],
+                          ),
+                        ),
+                  ),
+                ),
+            ],
+          ),
+    );
+  }
+
   Widget examList(AppLocalizations l) {
     final catalogue = ref.watch(examCatalogueProvider);
     return catalogue.when(
@@ -335,6 +446,8 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
                       setState(() {
                         if (selected?.id != id) target.clear();
                         selected = exam;
+                        profile = null;
+                        alternatives.clear();
                       });
                     },
                     child: Column(

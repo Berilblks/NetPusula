@@ -23,10 +23,14 @@ class MockSection {
     this.questions, {
     this.groupCode,
     this.groupName,
+    this.scoringMode = 'Penalized',
+    this.penaltyDivisor,
   });
   final String id, name, code;
   final String? groupCode, groupName;
   final int questions;
+  final String scoringMode;
+  final String? penaltyDivisor;
   factory MockSection.fromJson(
     Map<String, dynamic> j, {
     bool snapshot = false,
@@ -37,6 +41,8 @@ class MockSection {
     j['questionCount'] as int,
     groupCode: j['groupCode'] as String?,
     groupName: j['groupName'] as String?,
+    scoringMode: j['scoringMode'] as String? ?? 'Penalized',
+    penaltyDivisor: j['penaltyDivisor']?.toString(),
   );
 }
 
@@ -81,11 +87,12 @@ class MockExam {
     this.date,
     this.totalNet, {
     this.notes,
+    this.preparationId,
     this.results = const [],
   });
   final String id, name, totalNet;
   final CalendarDate date;
-  final String? notes;
+  final String? notes, preparationId;
   final List<MockResult> results;
   factory MockExam.fromJson(Map<String, dynamic> j) => MockExam(
     j['id'] as String,
@@ -93,6 +100,7 @@ class MockExam {
     CalendarDate.parse(j['takenAt'] as String),
     j['totalNet'] as String,
     notes: j['notes'] as String?,
+    preparationId: j['preparationId'] as String?,
     results:
         (j['results'] as List? ?? [])
             .map((x) => MockResult.fromJson(x as Map<String, dynamic>))
@@ -117,17 +125,19 @@ class MockDraft {
   MockDraft(
     this.date, {
     this.id,
+    this.preparationId,
     this.name = '',
     this.notes = '',
     required this.answers,
   });
-  final String? id;
+  final String? id, preparationId;
   String name, notes;
   CalendarDate date;
   final List<MockAnswer> answers;
   factory MockDraft.edit(MockExam exam) => MockDraft(
     exam.date,
     id: exam.id,
+    preparationId: exam.preparationId,
     name: exam.name,
     notes: exam.notes ?? '',
     answers:
@@ -149,6 +159,7 @@ class MockDraft {
       answers.isNotEmpty &&
       answers.every((a) => a.blank != null);
   Map<String, dynamic> get json => {
+    if (preparationId != null) 'preparationId': preparationId,
     'name': name.trim(),
     'takenAt': date.iso,
     'notes': notes.trim().isEmpty ? null : notes.trim(),

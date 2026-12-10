@@ -82,8 +82,38 @@ class PreparationController extends Notifier<PreparationState> {
     }
   }
 
+  Future<bool> changeState(String id, String action) async {
+    if (state.saving) return false;
+    final before = state;
+    final epoch = ++_epoch;
+    state = PreparationState(
+      before.status,
+      active: before.active,
+      saving: true,
+    );
+    try {
+      await ref.read(preparationRepositoryProvider).changeState(id, action);
+      if (!ref.mounted || epoch != _epoch) return false;
+      state = PreparationState(before.status, active: before.active);
+      ref.invalidate(preparationsProvider);
+      await load();
+      return true;
+    } catch (error) {
+      if (ref.mounted && epoch == _epoch) {
+        state = PreparationState(
+          before.status,
+          active: before.active,
+          issue: preparationIssue(error),
+        );
+      }
+      return false;
+    }
+  }
+
   Future<bool> save({
     String? id,
+    String? profileId,
+    List<String> alternativeSectionIds = const [],
     required PreparationExam exam,
     required NetTarget target,
     required CalendarDate date,
@@ -105,13 +135,25 @@ class PreparationController extends Notifier<PreparationState> {
     try {
       final result = await ref
           .read(preparationRepositoryProvider)
-          .save(id: id, exam: exam, target: target, date: date);
+          .save(
+            id: id,
+            exam: exam,
+            target: target,
+            date: date,
+            profileId: profileId,
+            alternativeSectionIds: alternativeSectionIds,
+          );
       if (!ref.mounted ||
           epoch != _epoch ||
           ref.read(authControllerProvider).status != AuthStatus.authenticated) {
         return false;
       }
-      state = PreparationState(PreparationStatus.ready, active: result);
+      state = PreparationState(before.status, active: before.active);
+      ref.invalidate(preparationsProvider);
+      if (id == null || result.isSelected) {
+        state = PreparationState(PreparationStatus.ready, active: result);
+      }
+
       return true;
     } catch (error) {
       if (ref.mounted &&
@@ -127,3 +169,20 @@ class PreparationController extends Notifier<PreparationState> {
     }
   }
 }
+
+final preparationsProvider = FutureProvider.autoDispose<List<Preparation>>((
+  ref,
+) {
+  final user = ref.watch(
+    authControllerProvider.select(
+      (s) => s.status == AuthStatus.authenticated ? s.user?.id : null,
+    ),
+  );
+  if (user == null) return [];
+  return ref.watch(preparationRepositoryProvider).preparations();
+}, retry: (_, _) => null);
+final examProfilesProvider = FutureProvider.autoDispose
+    .family<List<ExamProfile>, String>(
+      (ref, id) => ref.watch(preparationRepositoryProvider).profiles(id),
+      retry: (_, _) => null,
+    );

@@ -79,9 +79,13 @@ public sealed class ExamProfileTests
     [Theory]
     [InlineData(10,10001,1005)] [InlineData(11,11001,0)] [InlineData(12,12001,0)]
     [InlineData(5,5001,510)] [InlineData(6,6001,0)]
-    public async Task Public_gate_stays_closed_even_with_valid_profile(int exam,int profile,int option)
+    public async Task Disabled_catalog_gate_rejects_even_valid_profile(int exam,int profile,int option)
     {
         await using var f=new AuthApiFactory();using var c=f.CreateClient();await Login(c);
+        await using (var gateDb=f.CreateDatabase()) {
+            var gated=await gateDb.Exams.SingleAsync(e=>e.Id==Id(exam));
+            gateDb.Entry(gated).Property(e=>e.IsSelectable).CurrentValue=false;await gateDb.SaveChangesAsync();
+        }
         var catalogue=(await c.GetFromJsonAsync<List<ExamDto>>("/api/exams"))!;
         Assert.DoesNotContain(catalogue,e=>e.Id==Id(exam));
         var profiles=(await c.GetFromJsonAsync<List<ExamProfileDto>>($"/api/exams/{Id(exam)}/profiles"))!;
@@ -94,12 +98,10 @@ public sealed class ExamProfileTests
     [Theory]
     [InlineData(11,11001,0,80)] [InlineData(10,10001,1010,120)]
     [InlineData(5,5001,511,120)] [InlineData(6,6004,0,80)] [InlineData(12,12004,0,80)]
-    public async Task Future_enabled_flow_uses_profile_limits_exact_sets_and_immutable_snapshots(int exam,int profile,int option,int capacity)
+    public async Task Enabled_flow_uses_profile_limits_exact_sets_and_immutable_snapshots(int exam,int profile,int option,int capacity)
     {
         await using var f=new AuthApiFactory();using var c=f.CreateClient();await Login(c);
-        // Test-only opt-in. Production seed remains closed until Flutter integration.
-        await using var db=f.CreateDatabase();var entity=await db.Exams.SingleAsync(e=>e.Id==Id(exam));
-        db.Entry(entity).Property(e=>e.IsSelectable).CurrentValue=true;await db.SaveChangesAsync();
+        await using var db=f.CreateDatabase();
         var request=new CreatePreparationRequest(Id(exam),capacity,DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)),Id(profile),option==0?[]:[Id(option)]);
         Assert.Equal(HttpStatusCode.BadRequest,(await c.PostAsJsonAsync("/api/user-exams",request with {TargetNet=capacity+1})).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest,(await c.PostAsJsonAsync("/api/user-exams",request with {ExamProfileId=Id(99999)})).StatusCode);

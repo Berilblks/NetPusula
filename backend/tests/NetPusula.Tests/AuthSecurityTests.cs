@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Hosting;
+using NetPusula.Api.Auth;
 using NetPusula.Domain;
 
 namespace NetPusula.Tests;
@@ -15,12 +17,17 @@ namespace NetPusula.Tests;
 public sealed class AuthSecurityTests
 {
     [Fact]
-    public void Application_rejects_missing_signing_key_at_startup()
+    public async Task Application_rejects_missing_signing_key_at_startup()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.WithTestAuthentication().ConfigureAppConfiguration((_, configuration) =>
-                configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["Jwt:SigningKey"] = "" })));
-        Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
+        // Own the host lifetime: WebApplicationFactory's deferred minimal-API host
+        // can observe disposal instead of the original ValidateOnStart exception.
+        using var host = new HostBuilder()
+            .ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Jwt:SigningKey"] = "", ["Jwt:Issuer"] = "test-issuer", ["Jwt:Audience"] = "test-client" }))
+            .ConfigureServices((_, services) => services.AddNetPusulaAuthentication())
+            .Build();
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync());
+        Assert.Equal(typeof(JwtOptions), exception.OptionsType);
     }
 
     [Theory]

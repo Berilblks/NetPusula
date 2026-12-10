@@ -36,8 +36,8 @@ internal static class ExamSeed
                 RequiresProfile = number is 5 or 6,
                 CatalogVersion = number is 5 or 6 ? 2 : 1,
                 SourceReference = Source(number),
-                IsSelectable = number is 3 or 4 or 7 or 8 or 9,
-                UnavailableReason = number switch { 1 or 2 => "SubtypeSelectionRequired", 5 or 6 => "ClientIntegrationRequired", _ => (string?)null },
+                IsSelectable = number >= 3,
+                UnavailableReason = number switch { 1 or 2 => "SubtypeSelectionRequired", _ => (string?)null },
                 SortOrder = number * 10,
                 CreatedAtUtc = Created
             });
@@ -83,7 +83,7 @@ internal static class ExamSeed
             ("DIN_VEYA_FELSEFE", "Din Kültürü / alternatif Felsefe", 5),
             ("MATEMATIK", "Temel Matematik", 40), ("FIZIK", "Fizik", 7),
             ("KIMYA", "Kimya", 7), ("BIYOLOJI", "Biyoloji", 6) };
-        // One reserved alternative slot, not two cumulative sections. MSU stays unavailable.
+        // Historical reserved slot is preserved; profiles use explicit options 510/511 instead.
         for (var i = 0; i < msu.Length; i++)
             Section(model, 501+i, 5, msu[i].Item1, msu[i].Item2, msu[i].Item3, (i+1)*10);
         Section(model, 601, 6, "YABANCI_DIL", "Yabancı Dil Testi", 80, 10, ScoringMode.CorrectOnly);

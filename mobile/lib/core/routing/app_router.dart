@@ -1,3 +1,5 @@
+import '../../features/preparation/presentation/preparations_screen.dart';
+import '../../features/preparation/domain/preparation.dart';
 import '../../features/statistics/presentation/statistics_screen.dart';
 import '../../features/auth/presentation/account_screen.dart';
 import 'package:flutter/foundation.dart';
@@ -30,10 +32,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return path == '/splash' ? null : '/splash';
       }
       if (auth.status == AuthStatus.authenticated) {
-        if (path == '/account') return null;
+        if (path == '/account' ||
+            path == '/preparations' ||
+            path.startsWith('/preparations/')) {
+          return null;
+        }
+        if (path.startsWith('/mock-exams/') && path != '/mock-exams/new') {
+          return null;
+        }
         final preparation = ref.read(preparationControllerProvider);
         if (preparation.status == PreparationStatus.none) {
-          return path == '/onboarding' ? null : '/onboarding';
+          return path == '/onboarding' ||
+                  (path == '/goal/edit' && route.extra is Preparation)
+              ? null
+              : '/onboarding';
         }
         if (preparation.status == PreparationStatus.ready) {
           return {'/home', '/goal/edit', '/statistics'}.contains(path) ||
@@ -49,6 +61,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           : '/welcome';
     },
     routes: [
+      GoRoute(
+        path: '/preparations',
+        builder: (_, __) => const PreparationsScreen(),
+      ),
+      GoRoute(
+        path: '/preparations/new',
+        builder: (_, __) => const GoalScreen(),
+      ),
+      GoRoute(
+        path: '/preparations/:id/history',
+        builder: (_, s) => PreparationHistoryScreen(s.pathParameters['id']!),
+      ),
       GoRoute(path: '/account', builder: (_, __) => const AccountScreen()),
       GoRoute(
         path: '/statistics',
@@ -83,7 +107,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding', builder: (_, __) => const GoalScreen()),
       GoRoute(
         path: '/goal/edit',
-        builder: (_, __) => const GoalScreen(edit: true),
+        builder:
+            (_, s) => GoalScreen(
+              edit: true,
+              preparation:
+                  s.extra is Preparation ? s.extra as Preparation : null,
+            ),
       ),
     ],
   );

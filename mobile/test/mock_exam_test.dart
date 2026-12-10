@@ -19,6 +19,7 @@ Map<String, dynamic> mockPayload({
   String net = '81.125',
 }) => {
   'id': id,
+  'preparationId': 'prep-id',
   'name': name,
   'takenAt': '2026-09-29',
   'notes': 'Notlar',
@@ -55,7 +56,8 @@ class MockHarness {
           ]),
       protectedReply: (o) async {
         if (o.path == '/api/auth/me') return jsonReply(testUser);
-        if (o.path == '/api/user-exams/active') {
+        if (o.path == '/api/user-exams/active' ||
+            o.path == '/api/user-exams/prep-id') {
           return noPreparation
               ? jsonReply(null, 204)
               : jsonReply(preparationPayload());
@@ -274,7 +276,7 @@ void main() {
     expect(find.text('73,88 net'), findsOneWidget);
     expect(
       h.body!.keys,
-      unorderedEquals(['name', 'takenAt', 'notes', 'results']),
+      unorderedEquals(['name', 'takenAt', 'notes', 'results', 'preparationId']),
     );
     expect((h.body!['results'] as List).first['blankCount'], 2);
     expect(h.saves, 1);

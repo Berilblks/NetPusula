@@ -11,6 +11,17 @@ class MockExamRepository {
       queryParameters: {'page': page, 'pageSize': 20},
     )).data!,
   );
+  Future<MockPage> listPreparation(String preparationId, int page) async =>
+      MockPage.fromJson(
+        (await client.get<Map<String, dynamic>>(
+          '/api/mock-exams',
+          queryParameters: {
+            'preparationId': preparationId,
+            'page': page,
+            'pageSize': 20,
+          },
+        )).data!,
+      );
   Future<MockExam> detail(String id) async => MockExam.fromJson(
     (await client.get<Map<String, dynamic>>('/api/mock-exams/$id')).data!,
   );

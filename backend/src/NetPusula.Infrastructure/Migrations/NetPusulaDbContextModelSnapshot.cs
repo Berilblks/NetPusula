@@ -159,12 +159,11 @@ namespace NetPusula.Infrastructure.Migrations
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = true,
                             IsActive = true,
-                            IsSelectable = false,
+                            IsSelectable = true,
                             Name = "Millî Savunma Üniversitesi Askerî Öğrenci Aday Belirleme Sınavı",
                             RequiresProfile = true,
                             SortOrder = 50,
-                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf",
-                            UnavailableReason = "ClientIntegrationRequired"
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/MSU/kilavuz_msd06012026.pdf"
                         },
                         new
                         {
@@ -175,12 +174,11 @@ namespace NetPusula.Infrastructure.Migrations
                             CreatedAtUtc = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = true,
                             IsActive = true,
-                            IsSelectable = false,
+                            IsSelectable = true,
                             Name = "Yabancı Dil Bilgisi Seviye Tespit Sınavı",
                             RequiresProfile = true,
                             SortOrder = 60,
-                            SourceReference = "https://dokuman.osym.gov.tr/web/2026/9/basvuru-kilavuzu-8g5h1l-29160339.pdf",
-                            UnavailableReason = "ClientIntegrationRequired"
+                            SourceReference = "https://dokuman.osym.gov.tr/web/2026/9/basvuru-kilavuzu-8g5h1l-29160339.pdf"
                         },
                         new
                         {
@@ -236,12 +234,11 @@ namespace NetPusula.Infrastructure.Migrations
                             CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = true,
                             IsActive = true,
-                            IsSelectable = false,
+                            IsSelectable = true,
                             Name = "YKS TYT",
                             RequiresProfile = true,
                             SortOrder = 100,
-                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf",
-                            UnavailableReason = "ClientIntegrationRequired"
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
                         },
                         new
                         {
@@ -252,12 +249,11 @@ namespace NetPusula.Infrastructure.Migrations
                             CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = true,
                             IsActive = true,
-                            IsSelectable = false,
+                            IsSelectable = true,
                             Name = "YKS AYT",
                             RequiresProfile = true,
                             SortOrder = 110,
-                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf",
-                            UnavailableReason = "ClientIntegrationRequired"
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
                         },
                         new
                         {
@@ -268,12 +264,11 @@ namespace NetPusula.Infrastructure.Migrations
                             CreatedAtUtc = new DateTime(2026, 12, 7, 0, 0, 0, 0, DateTimeKind.Utc),
                             HasCompleteSectionConfiguration = true,
                             IsActive = true,
-                            IsSelectable = false,
+                            IsSelectable = true,
                             Name = "YKS YDT",
                             RequiresProfile = true,
                             SortOrder = 120,
-                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf",
-                            UnavailableReason = "ClientIntegrationRequired"
+                            SourceReference = "https://dokuman.osym.gov.tr/pdfdokuman/2026/YKS/basvuru_kilavuz06022026.pdf"
                         });
                 });
 

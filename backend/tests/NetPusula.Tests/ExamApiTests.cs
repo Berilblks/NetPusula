@@ -44,7 +44,7 @@ public sealed class ExamApiTests
         using var client = factory.CreateClient();
         var exams = await client.GetFromJsonAsync<List<ExamDto>>("/api/exams");
         Assert.NotNull(exams);
-        Assert.Equal(5, exams.Count);
+        Assert.Equal(10, exams.Count);
         Assert.DoesNotContain(exams, x => x.Id == hiddenId);
         Assert.Equal(exams.OrderBy(x => x.SortOrder).ThenBy(x => x.Code).ToList(), exams);
         var exam = await client.GetFromJsonAsync<ExamDto>($"/api/exams/{alesId}");

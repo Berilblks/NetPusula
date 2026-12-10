@@ -36,7 +36,9 @@ class NetTarget {
   }
 
   factory NetTarget.fromJson(Object? value) {
-    if (value is! num) throw const FormatException('Invalid target');
+    if (value is! num && value is! String) {
+      throw const FormatException('Invalid target');
+    }
     return parse(value.toString()) ??
         (throw const FormatException('Invalid target'));
   }
@@ -58,11 +60,26 @@ class PreparationExam {
     required this.code,
     required this.name,
     this.maximum,
+    this.categoryCode,
+    this.requiresProfile = false,
+    this.isSelectable = true,
+    this.catalogVersion = 0,
+    this.sourceReference,
+    this.unavailableReason,
   });
   final String id, code, name;
   final NetTarget? maximum;
+  final String? categoryCode, sourceReference, unavailableReason;
+  final bool requiresProfile, isSelectable;
+  final int catalogVersion;
   factory PreparationExam.fromJson(Map<String, dynamic> json) =>
       PreparationExam(
+        categoryCode: json['categoryCode'] as String?,
+        requiresProfile: json['requiresProfile'] as bool? ?? false,
+        isSelectable: json['isSelectable'] as bool? ?? true,
+        catalogVersion: json['catalogVersion'] as int? ?? 0,
+        sourceReference: json['sourceReference'] as String?,
+        unavailableReason: json['unavailableReason'] as String?,
         id: json['id'] as String,
         code: json['code'] as String,
         name: json['name'] as String,
@@ -79,15 +96,82 @@ class Preparation {
     required this.exam,
     required this.target,
     required this.date,
+    this.profileId,
+    this.selectedSectionIds = const [],
+    this.isSelected = true,
+    this.isArchived = false,
+    this.canCreateMock = true,
+    this.transitionState,
   });
   final String id;
+  final String? profileId, transitionState;
+  final List<String> selectedSectionIds;
+  final bool isSelected, isArchived, canCreateMock;
   final PreparationExam exam;
   final NetTarget target;
   final CalendarDate date;
   factory Preparation.fromJson(Map<String, dynamic> json) => Preparation(
+    profileId: json['examProfileId'] as String?,
+    selectedSectionIds:
+        (json['selectedSectionIds'] as List? ?? []).cast<String>(),
+    isSelected: json['isSelected'] as bool? ?? true,
+    isArchived: json['isArchived'] as bool? ?? false,
+    canCreateMock: json['canCreateMock'] as bool? ?? true,
+    transitionState: json['transitionState'] as String?,
     id: json['id'] as String,
     exam: PreparationExam.fromJson(json['exam'] as Map<String, dynamic>),
     target: NetTarget.fromJson(json['targetNet']),
     date: CalendarDate.parse(json['examDate'] as String),
+  );
+}
+
+class ExamProfileMember {
+  const ExamProfileMember(
+    this.sectionId,
+    this.questions,
+    this.alternativeGroup,
+  );
+  final String sectionId;
+  final int questions;
+  final String? alternativeGroup;
+  factory ExamProfileMember.fromJson(Map<String, dynamic> j) =>
+      ExamProfileMember(
+        j['examSectionId'] as String,
+        j['questionCount'] as int,
+        j['alternativeGroupCode'] as String?,
+      );
+}
+
+class ExamProfile {
+  const ExamProfile(
+    this.id,
+    this.code,
+    this.name,
+    this.maximum,
+    this.members, {
+    this.languageCode,
+  });
+  final String id, code, name;
+  final String? languageCode;
+  final NetTarget maximum;
+  final List<ExamProfileMember> members;
+  Set<String> get alternativeGroups =>
+      members.map((m) => m.alternativeGroup).whereType<String>().toSet();
+  bool validChoices(Map<String, String> choices) =>
+      choices.length == alternativeGroups.length &&
+      alternativeGroups.every(
+        (group) => members.any(
+          (m) => m.alternativeGroup == group && m.sectionId == choices[group],
+        ),
+      );
+  factory ExamProfile.fromJson(Map<String, dynamic> j) => ExamProfile(
+    j['id'] as String,
+    j['code'] as String,
+    j['name'] as String,
+    NetTarget.fromJson(j['questionCapacity']),
+    (j['sections'] as List)
+        .map((x) => ExamProfileMember.fromJson(x as Map<String, dynamic>))
+        .toList(),
+    languageCode: j['languageCode'] as String?,
   );
 }

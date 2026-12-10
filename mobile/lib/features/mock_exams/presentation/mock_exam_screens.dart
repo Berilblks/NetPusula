@@ -170,6 +170,13 @@ class MockDetailScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context)!,
         detail = ref.watch(mockDetailProvider(id)),
         mutation = ref.watch(mockMutationProvider);
+    final preparationId = detail.asData?.value.preparationId;
+    final owner =
+        preparationId == null
+            ? null
+            : ref.watch(preparationDetailProvider(preparationId));
+    final writable =
+        preparationId == null || owner?.asData?.value.isArchived == false;
     return Scaffold(
       appBar: pageAppBar(
         context,
@@ -199,6 +206,20 @@ class MockDetailScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(AppSpace.lg),
                 children: [
                   MockBreakdown(exam),
+                  if (owner?.hasError == true)
+                    TextButton(
+                      onPressed:
+                          () => ref.invalidate(
+                            preparationDetailProvider(preparationId!),
+                          ),
+                      child: const Text(
+                        'Hazırlık durumu yüklenemedi. Tekrar dene',
+                      ),
+                    ),
+                  if (owner?.asData?.value.isArchived == true)
+                    const Text(
+                      'Arşivlenmiş hazırlık: değişiklik yapmak için Hazırlıklarım ekranından geri yükle.',
+                    ),
                   if (mutation.issue != null)
                     AppMessage(
                       message: issueText(l, mutation.issue!),
@@ -206,7 +227,7 @@ class MockDetailScreen extends ConsumerWidget {
                     ),
                   FilledButton(
                     onPressed:
-                        mutation.busy
+                        (mutation.busy || !writable)
                             ? null
                             : () => context.push('/mock-exams/$id/edit'),
                     child: Text(l.mockEdit),
@@ -217,7 +238,7 @@ class MockDetailScreen extends ConsumerWidget {
                       foregroundColor: Theme.of(context).colorScheme.error,
                     ),
                     onPressed:
-                        mutation.busy
+                        (mutation.busy || !writable)
                             ? null
                             : () async {
                               final confirmed = await showDialog<bool>(
@@ -274,10 +295,20 @@ class _MockFormScreenState extends ConsumerState<MockFormScreen> {
   int step = 0;
   bool invalid = false;
   MockExam? saved;
+  late final (String?, String) draftKey;
+  @override
+  void initState() {
+    super.initState();
+    draftKey = (
+      widget.id,
+      ref.read(preparationControllerProvider).active?.id ?? '',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!,
-        draft = ref.watch(mockDraftProvider(widget.id)),
+        draft = ref.watch(pinnedDraftProvider(draftKey)),
         mutation = ref.watch(mockMutationProvider);
     return PopScope(
       canPop: step == 0 && !mutation.busy,
@@ -335,7 +366,7 @@ class _MockFormScreenState extends ConsumerState<MockFormScreen> {
                             mockIssue(e),
                             retry:
                                 () => ref.invalidate(
-                                  mockDraftProvider(widget.id),
+                                  pinnedDraftProvider(draftKey),
                                 ),
                           ),
                         ),

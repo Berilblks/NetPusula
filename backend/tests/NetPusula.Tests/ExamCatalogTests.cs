@@ -16,8 +16,8 @@ public sealed class ExamCatalogTests
     [Theory]
     [InlineData(3, "ALES", 2, 100, true)]
     [InlineData(4, "DGS", 2, 100, true)]
-    [InlineData(5, "MSU", 9, 120, false)]
-    [InlineData(6, "YDS", 1, 80, false)]
+    [InlineData(5, "MSU", 9, 120, true)]
+    [InlineData(6, "YDS", 1, 80, true)]
     [InlineData(7, "KPSS_LISANS", 2, 120, true)]
     [InlineData(8, "KPSS_ONLISANS", 2, 120, true)]
     [InlineData(9, "KPSS_ORTAOGRETIM", 2, 120, true)]
@@ -79,6 +79,9 @@ public sealed class ExamCatalogTests
         await using var db = factory.CreateDatabase();
         var user = await db.Users.SingleAsync(u => u.Id == auth.User.Id);
         var exam = await db.Exams.SingleAsync(e => e.Id == Id(number));
+        // Explicitly simulate an operational readiness gate; production catalog is now enabled.
+        db.Entry(exam).Property(e=>e.IsSelectable).CurrentValue=false;
+        db.Entry(exam).Property(e=>e.UnavailableReason).CurrentValue="ConfigurationUnavailable";
         // Represents a preparation made before the readiness gate existed.
         var prep = new UserExam(user, exam, 50, date); db.Add(prep);
         var section = await db.ExamSections.FirstOrDefaultAsync(s => s.ExamId == exam.Id);

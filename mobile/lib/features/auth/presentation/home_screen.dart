@@ -1,3 +1,5 @@
+import '../../preparation/presentation/preparations_screen.dart'
+    show PreparationProfileLabel;
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_brand.dart';
 import '../../../core/widgets/compass_mark.dart';
@@ -63,7 +65,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 curve: Curves.easeOut,
               ),
           onHistory: () => context.push('/mock-exams'),
-          onAdd: () => context.push('/mock-exams/new'),
+          onAdd:
+              () => context.push(
+                prep.canCreateMock ? '/mock-exams/new' : '/preparations',
+              ),
           onGoal: () => context.push('/goal/edit'),
           onStatistics: () => context.push('/statistics'),
         ),
@@ -89,6 +94,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          OutlinedButton.icon(
+                            onPressed: () => context.push('/preparations'),
+                            icon: const Icon(Icons.swap_horiz),
+                            label: Text('Hazırlıklarım · ${prep.exam.code}'),
+                          ),
+                          if (prep.profileId != null)
+                            PreparationProfileLabel(prep),
+                          if (!prep.canCreateMock)
+                            const Card(
+                              child: Padding(
+                                padding: EdgeInsets.all(16),
+                                child: Text(
+                                  'Bu hazırlığın sınav türü veya profil seçimi eksik. Hazırlıklarım üzerinden yeni seçimini yap; eski denemelerin korunur.',
+                                ),
+                              ),
+                            ),
                           Container(
                             decoration: BoxDecoration(
                               gradient: BrandColors.header,
@@ -199,7 +220,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       runSpacing: AppSpace.sm,
       children: [
         FilledButton.icon(
-          onPressed: () => context.push('/mock-exams/new'),
+          onPressed:
+              () => context.push(
+                ref.read(preparationControllerProvider).active?.canCreateMock ==
+                        true
+                    ? '/mock-exams/new'
+                    : '/preparations',
+              ),
           icon: const Icon(Icons.add),
           label: Text(l.mockAdd),
         ),
@@ -342,7 +369,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             message: l.mockEmpty,
             icon: Icons.assignment_outlined,
             actionLabel: l.mockFirst,
-            onAction: () => context.push('/mock-exams/new'),
+            onAction:
+                () => context.push(
+                  ref
+                              .read(preparationControllerProvider)
+                              .active
+                              ?.canCreateMock ==
+                          true
+                      ? '/mock-exams/new'
+                      : '/preparations',
+                ),
           ),
         if (d.count > 0) ...[
           LayoutBuilder(

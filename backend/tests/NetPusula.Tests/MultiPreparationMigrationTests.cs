@@ -66,6 +66,7 @@ public sealed class MultiPreparationMigrationTests
             $"UPDATE \"UserExams\" SET \"ExamProfileId\"={Guid.Parse("00000000-0000-0000-0000-000000011001")} WHERE \"Id\"={legacyPrep}"));
         Assert.False((await db.Exams.SingleAsync(e=>e.Id==legacyExam)).IsSelectable);
         Assert.Equal(3,await db.Exams.CountAsync(e=>e.CategoryCode=="KPSS" && e.IsSelectable));
+        Assert.Equal(10,await db.Exams.CountAsync(e=>e.IsSelectable));
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.Equal(2, await db.Users.CountAsync()); Assert.Equal(3, await db.UserExams.CountAsync());
         Assert.Equal(1, await db.MockExams.CountAsync()); Assert.Equal(1, await db.MockExamResults.CountAsync());

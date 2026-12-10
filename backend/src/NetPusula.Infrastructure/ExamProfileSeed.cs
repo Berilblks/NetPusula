@@ -11,8 +11,8 @@ internal static class ExamProfileSeed
     {
         foreach(var (n,code,name) in new[] {(10,"TYT","YKS TYT"),(11,"AYT","YKS AYT"),(12,"YDT","YKS YDT")})
             model.Entity<Exam>().HasData(new {Id=Id(n),Code=code,Name=name,CategoryCode="YKS",CatalogVersion=1,
-                SourceReference=Source,IsActive=true,IsSelectable=false,RequiresProfile=true,
-                HasCompleteSectionConfiguration=true,UnavailableReason="ClientIntegrationRequired",SortOrder=n*10,CreatedAtUtc=Created});
+                SourceReference=Source,IsActive=true,IsSelectable=true,RequiresProfile=true,
+                HasCompleteSectionConfiguration=true,UnavailableReason=(string?)null,SortOrder=n*10,CreatedAtUtc=Created});
         var tyt=new[] {
             ("TURKCE","Türkçe",40,"TURKCE","Türkçe"),
             ("TARIH","Tarih",5,"SOSYAL","Sosyal Bilimler"),

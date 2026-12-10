@@ -25,21 +25,6 @@ final mockDetailProvider = FutureProvider.autoDispose.family<MockExam, String>((
   ref.watch(mockScopeProvider);
   return ref.watch(mockRepositoryProvider).detail(id);
 }, retry: (_, _) => null);
-final mockDraftProvider = FutureProvider.autoDispose.family<MockDraft, String?>(
-  (ref, id) async {
-    ref.watch(mockScopeProvider);
-    final repository = ref.watch(mockRepositoryProvider);
-    if (id != null) return MockDraft.edit(await repository.detail(id));
-    final active = ref.watch(preparationControllerProvider).active;
-    if (active == null) throw StateError('Preparation required');
-    final sections = await repository.sections(active.exam.id);
-    return MockDraft(
-      CalendarDate.local(ref.read(localNowProvider)()),
-      answers: sections.map(MockAnswer.new).toList(),
-    );
-  },
-  retry: (_, _) => null,
-);
 
 class MockHistoryState {
   const MockHistoryState({
@@ -132,6 +117,7 @@ class MockMutationController extends Notifier<MockMutationState> {
     try {
       final result = await ref.read(mockRepositoryProvider).save(draft);
       if (!ref.mounted || epoch != _epoch) return null;
+      ref.invalidate(preparationHistoryProvider);
       ref.invalidate(mockHistoryProvider);
       ref.invalidate(dashboardProvider);
       ref.invalidate(statisticsProvider);
@@ -153,6 +139,7 @@ class MockMutationController extends Notifier<MockMutationState> {
     try {
       await ref.read(mockRepositoryProvider).delete(id);
       if (!ref.mounted || epoch != _epoch) return false;
+      ref.invalidate(preparationHistoryProvider);
       ref.invalidate(mockHistoryProvider);
       ref.invalidate(dashboardProvider);
       ref.invalidate(statisticsProvider);
@@ -167,3 +154,75 @@ class MockMutationController extends Notifier<MockMutationState> {
     }
   }
 }
+
+final profileSectionsProvider = FutureProvider.autoDispose
+    .family<List<MockSection>, String>(
+      (ref, id) => ref.watch(mockRepositoryProvider).sections(id),
+      retry: (_, _) => null,
+    );
+final preparationDetailProvider = FutureProvider.autoDispose
+    .family<Preparation, String>((ref, id) {
+      final auth = ref.watch(
+        authControllerProvider.select((s) => (s.status, s.user?.id)),
+      );
+      if (auth.$1 != AuthStatus.authenticated) {
+        throw StateError('Authentication required');
+      }
+      return ref.watch(preparationRepositoryProvider).detail(id);
+    }, retry: (_, _) => null);
+final pinnedDraftProvider = FutureProvider.autoDispose
+    .family<MockDraft, (String?, String)>((ref, key) async {
+      final auth = ref.watch(
+        authControllerProvider.select((s) => (s.status, s.user?.id)),
+      );
+      if (auth.$1 != AuthStatus.authenticated) {
+        throw StateError('Authentication required');
+      }
+      final repository = ref.watch(mockRepositoryProvider);
+      if (key.$1 != null) {
+        final mock = await repository.detail(key.$1!);
+        if (mock.preparationId != null) {
+          final owner = await ref
+              .read(preparationRepositoryProvider)
+              .detail(mock.preparationId!);
+          if (owner.isArchived) {
+            throw StateError('Archived preparation');
+          }
+        }
+        return MockDraft.edit(mock);
+      }
+      final prep = await ref
+          .watch(preparationRepositoryProvider)
+          .detail(key.$2);
+      if (!prep.canCreateMock || prep.isArchived) {
+        throw StateError('Preparation unavailable');
+      }
+      final sections = await repository.sections(prep.exam.id);
+      final selected =
+          sections
+              .where(
+                (s) =>
+                    prep.profileId == null ||
+                    prep.selectedSectionIds.contains(s.id),
+              )
+              .toList();
+      if (prep.profileId != null &&
+          selected.length != prep.selectedSectionIds.length) {
+        throw StateError('Incomplete configuration');
+      }
+      return MockDraft(
+        CalendarDate.local(ref.read(localNowProvider)()),
+        preparationId: prep.id,
+        answers: selected.map(MockAnswer.new).toList(),
+      );
+    }, retry: (_, _) => null);
+final preparationHistoryProvider = FutureProvider.autoDispose
+    .family<MockPage, (String, int)>((ref, key) {
+      final auth = ref.watch(
+        authControllerProvider.select((s) => (s.status, s.user?.id)),
+      );
+      if (auth.$1 != AuthStatus.authenticated) {
+        throw StateError('Authentication required');
+      }
+      return ref.watch(mockRepositoryProvider).listPreparation(key.$1, key.$2);
+    }, retry: (_, _) => null);
